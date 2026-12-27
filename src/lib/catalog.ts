@@ -1,5 +1,5 @@
-import { parseManuscript } from './manuscript';
-import { projectState } from './status';
+import { parseManuscript } from './manuscript.ts';
+import { projectState } from './status.ts';
 
 // Changing this list is a separate public-source and link review.
 const sources = {

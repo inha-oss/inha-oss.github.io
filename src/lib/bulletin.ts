@@ -1,4 +1,4 @@
-import { parseManuscript } from './manuscript';
+import { parseManuscript } from './manuscript.ts';
 
 interface Review { publisher: string; url: string | null; available: boolean; sourceLabel?: string }
 export type Section = 'news' | 'events';
@@ -8,7 +8,9 @@ function entry(section: string, filename: string, markdown: string, today: strin
   if (raw.kind === 'project' || section !== (raw.kind === 'news' ? 'news' : 'events')) {
     throw new Error(`원고 종류 불일치: ${filename}`);
   }
-  if ((raw.source ?? null) !== review.url || !review.publisher.trim()) throw new Error(`출처 불일치: ${filename}`);
+  if ((raw.source ?? null) !== review.url || !review.publisher.trim() || typeof review.available !== 'boolean') {
+    throw new Error(`출처 불일치: ${filename}`);
+  }
   if (raw.kind === 'news' && raw.publishedOn > today) throw new Error(`미래 발행일: ${filename}`);
   if ('startAt' in raw && !(Date.parse(raw.startAt) < Date.parse(raw.endAt))) throw new Error(`기간 오류: ${filename}`);
   if ('commemoratedOn' in raw && raw.commemoratedOn >= raw.checkedOn) throw new Error(`지난 기념일만 허용: ${filename}`);
