@@ -1,0 +1,22 @@
+---
+import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../lib/projects';
+const tools = projects.filter(p => p.status === 'live');
+---
+<Site title="학생 도구" description="시간표 생성기의 지원 상태와 사용 방법을 확인하세요.">
+  <Heading category="TOOLS" title="학생 도구" intro="바로 사용할 수 있는 서비스와 이용이 제한된 도구의 현재 상태를 확인하세요." />
+  <div class="wrap block split">
+    <div>
+      {tools.map(project => <ProjectCard project={project} tool />)}
+      {!tools.length && <p>지금 안내할 수 있는 도구가 없습니다. <a href="/projects/">프로젝트의 지원 상태 확인하기</a></p>}
+    </div>
+    <section class="reading">
+      <h2>수강 계획을 세울 때</h2>
+      <p>시간표 생성기는 학교의 수강신청 시스템이 아닙니다. 조합을 저장해도 신청이 완료되지 않아요.</p>
+      <p>도구를 이용할 수 없다면 학교에서 제공하는 개설 과목과 수업 시간을 확인하고, 필수 과목부터 요일별로 적어 겹치는 시간을 비교하세요.</p>
+      <a class="next" href="https://sugang.inha.ac.kr/">학교 수강신청 사이트 <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </section>
+  </div>
+</Site>

@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
+import guides from '../content/guides.json';
+
+export function getStaticPaths() {
+  return Object.entries(guides).map(([guide, content]) => ({ params: { guide }, props: { content } }));
+}
+const { content } = Astro.props;
+---
+<Site title={content.title} description={content.intro}>
+  <Heading title={content.title} intro={content.intro} category={Astro.params.guide!.toUpperCase()} />
+  <div class="wrap block guide">
+    <aside aria-label="이 페이지에서">
+      <strong>이 페이지에서</strong>
+      {content.items.map((item, i) => <a href={`#section-${i + 1}`}>{item.title}</a>)}
+    </aside>
+    <div>
+      {content.items.map((item, i) => (
+        <section id={`section-${i + 1}`} tabindex="-1">
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
+          <a class="next" href={item.href}>{item.label} <svg aria-hidden="true"><use href={item.href.startsWith('/') ? '#arrow' : '#external'} /></svg></a>
+        </section>
+      ))}
+    </div>
+  </div>
+</Site>
