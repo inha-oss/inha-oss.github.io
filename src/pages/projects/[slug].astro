@@ -4,19 +4,27 @@ import Heading from '../../components/Heading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { projects } from '../../lib/projects';
 import { tasks } from '../../lib/participation';
+import { development } from '../../lib/maintenance';
 
 export function getStaticPaths() {
   return projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
 }
 const { project } = Astro.props;
 const task = tasks[project.slug];
+const guide = development[project.slug];
 const repo = project.repository.split('/').at(-1)!;
 const issues = 'https://github.com/inha-oss/.github/issues';
 ---
 <Site title={project.title} description={project.summary}>
   <Heading category="PROJECT" title={project.title} intro={project.summary} />
   <div class="wrap block split">
-    <ProjectCard project={project} detail />
+    <div>
+      <ProjectCard project={project} detail />
+      <div class="shortcuts">
+        <a class="next" href="#development">개발 환경과 검증</a>
+        <a class="next" href={`/changes/#review-${project.slug}`}>기존 서비스 전환 점검</a>
+      </div>
+    </div>
     <div class="reading">
       <h2>이용 방법과 유의사항</h2>
       {project.paragraphs.map(text => <p>{text}</p>)}
@@ -34,6 +42,16 @@ const issues = 'https://github.com/inha-oss/.github/issues';
         <a class="next" href={`${issues}/new?template=feature_request.yml&project=${repo}`}>GitHub 공개 개선 제안</a>
         <a class="next" href={`${issues}/new?template=bug_report.yml&project=${repo}`}>GitHub 공개 오류 제보</a>
       </div>
+      <h2 id="development" tabindex="-1">개발 환경과 검증</h2>
+      <p>{guide.environment}</p>
+      <p>원본 저장소의 <strong>main</strong> 브랜치를 내려받고 최상위 폴더에서 실행하세요. 처음 의존성을 설치할 때는 네트워크가 필요할 수 있습니다.</p>
+      <pre><code>{guide.commands}</code></pre>
+      <p>{guide.result}</p>
+      <div class="actions">
+        <a class="next" href={`${project.repository}/blob/main/README.md#빠른-시작`}>원본 설치 안내 <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="next" href={`${project.repository}/blob/main/README.md#검증`}>전체 검증 절차 <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="next" href="/join/#collaboration">함께할 사람 찾기</a>
+      </div>
       <h2>사용 조건</h2>
       <p>{project.license ? `저장소 표시 라이선스: ${project.license}. 파일별 권리와 출처도 확인하세요.` : '일괄 적용할 라이선스가 확인되지 않았습니다. 재사용 전에 원 저작자의 허락과 파일별 조건을 확인하세요.'}</p>
       <p>담당: 프로젝트 유지관리자. 코드 변경은 저장소의 실행 안내와 진행 중인 Pull Request를 먼저 확인해 주세요.</p>
@@ -41,3 +59,8 @@ const issues = 'https://github.com/inha-oss/.github/issues';
     </div>
   </div>
 </Site>
+<style>
+  .shortcuts { display: grid; justify-items: start; margin-top: 16px; }
+  #development { scroll-margin-top: 20px; }
+  pre { padding: 18px; border-radius: var(--control); background: var(--sky); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9375rem; }
+</style>

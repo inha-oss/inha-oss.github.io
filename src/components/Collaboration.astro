@@ -1,0 +1,32 @@
+---
+import examples from '../content/collaboration.json';
+const issues = 'https://github.com/inha-oss/.github/issues';
+const open = new URLSearchParams({ q: 'is:issue is:open "[협업]" in:title' });
+---
+<section class="wrap block" aria-labelledby="collaboration">
+  <h2 id="collaboration" tabindex="-1">함께할 사람 찾기</h2>
+  <p>먼저 <a href={`${issues}?${open}`}>GitHub에서 열린 협업 제안</a>을 살펴보세요. 관심 있는 글에 맡을 일과 가능한 기간을 댓글로 알려 주세요.</p>
+  <p><strong>아래는 모집 중인 공고가 아니라 작성 예시입니다.</strong> 양식을 열어 내용을 고쳐도 직접 제출하기 전에는 게시되지 않습니다. 공개 글에는 실명·학번·연락처나 비공개 자료를 넣지 마세요.</p>
+  <div class="cards">
+    {examples.map(({key, type, title, proposal, help, method}) => {
+      const parameters = new URLSearchParams({template:'collaboration.yml', title:`[협업] ${type} · ${title}`, proposal, help, 'working-style':method});
+      return <article id={key} tabindex="-1">
+        <span>{type} · 예시</span>
+        <h3>{title}</h3>
+        <p>{proposal}</p><p class="description"><strong>찾는 역할</strong> {help}</p><p><strong>진행 방법</strong> {method}</p>
+        <a class="next" href={`${issues}/new?${parameters}`}>{type} 예시로 제안하기 <svg aria-hidden="true"><use href="#external"/></svg></a>
+      </article>;
+    })}
+  </div>
+  <p>글을 올릴 때는 GitHub 로그인이 필요합니다. 자동 매칭은 하지 않습니다. 모집을 마치면 결과를 댓글로 남기고 이슈를 닫아 주세요.</p>
+</section>
+<style>
+  section { padding-bottom: 0; }
+  p { margin-top: 12px; }
+  .cards { margin-top: 24px; }
+  span { align-self: flex-start; font-size: .875rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; color: var(--primary); background: var(--wash); }
+  article:nth-child(2) span { color: var(--accent); background: var(--mint); }
+  article:nth-child(3) span { color: var(--violet); background: var(--lilac); }
+  h3, .next { margin-top: 16px; }
+  h2, article { scroll-margin-top: 20px; }
+</style>
