@@ -1,0 +1,85 @@
+---
+import Site from '../../layouts/Site.astro';
+import '../../styles/timetable.css';
+// Vite embeds the solver so starting a calculation never fetches a worker script.
+Astro.csp?.insertDirective('worker-src blob:');
+---
+<Site title="시간표 조합기" description="직접 입력한 과목과 분반의 시간, 학점을 비교해 나만의 시간표를 만드세요.">
+  <div class="planner">
+    <div class="band">
+      <div class="wrap heading planner-head">
+        <p class="kicker" lang="en">TIMETABLE LAB</p>
+        <h1>시간표 조합기</h1>
+        <p>직접 입력한 과목만 이 탭에서 계산합니다. 새로고침하면 모두 사라집니다.</p>
+        <p>실제 개설 강의 검색과 수강신청은 지원하지 않습니다. <a href="/tools/">기존 시간표 서비스 안내</a></p>
+      </div>
+    </div>
+    <div class="wrap block" id="unavailable">시간표를 계산하려면 JavaScript와 Web Worker가 필요합니다. <a href="/projects/timetable/">기존 서비스와 이용 방법 확인하기</a></div>
+    <div class="wrap desk" id="desk" hidden>
+      <section aria-labelledby="course-heading">
+        <div class="line"><h2 id="course-heading">내 과목 <span id="count"></span></h2><button id="reset">초기화</button></div>
+        <div class="commands"><button id="add" class="fill">+ 과목 추가</button><button id="examples">예시 불러오기</button></div>
+        <p class="hint" id="sample-note" hidden>가상 예시입니다. 학교 개설 과목이 아닙니다.</p>
+        <input id="find" type="search" autocomplete="off" aria-label="내 과목 검색" placeholder="내 과목 이름 또는 분반 검색" />
+        <p class="hint" id="matches" role="status"></p>
+        <div id="courses"></div>
+        <div class="range"><label>최소 학점<input id="min" inputmode="decimal" autocomplete="off" value="0" /></label>
+          <label>최대 학점<input id="max" inputmode="decimal" autocomplete="off" value="21" /></label></div>
+        <button class="fill" id="generate">시간표 생성하기</button><button id="cancel" hidden>계산 취소</button>
+      </section>
+      <section aria-labelledby="result-heading" class="preview">
+        <div class="line"><h2 id="result-heading" tabindex="-1">시간표 비교</h2>
+          <select aria-label="조합 정렬" id="order" hidden>
+            <option value="original">생성 순서</option><option value="days">수업일 적은 순</option><option value="credits">학점 높은 순</option><option value="periods">고정 교시 적은 순</option>
+          </select>
+        </div>
+        <p role="status" id="status"></p><p id="conflict" hidden></p>
+        <div id="initial" class="placeholder">
+          <svg aria-hidden="true" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="34" rx="6"/><path d="M5 18h38M15 5v7M33 5v7M14 26h5M24 26h10M14 34h10"/></svg>
+          <h3>나에게 맞는 시간표 찾기</h3><p>같은 과목의 분반은 하나만 고릅니다.<br/>필수 표시를 끄면 빼고도 계산해요.</p>
+        </div>
+        <div id="results" hidden>
+          <div class="pages"><button id="prev">이전</button><select id="choices" aria-label="결과 조합"></select><button id="next">다음</button></div>
+          <label id="page-range">목록 범위<select id="range"></select></label>
+          <p class="hint" id="position" aria-live="polite"></p>
+          <p id="verification" hidden>시간 미정 · 검증 미완료</p>
+          <div id="grid"></div>
+          <p class="hint">표는 월~토 1~10교시입니다. 다른 교시와 비동기 수업도 아래에 모두 표시합니다.</p>
+          <ul id="details"></ul>
+          <div class="commands"><button id="copy">시간표 복사</button><a class="download" id="file" download="timetable.txt">텍스트 저장</a></div>
+          <textarea readonly id="text" aria-label="조합 텍스트" hidden rows="7"></textarea>
+          <p id="copy-status" role="status"></p>
+          <p class="hint">이미 복사하거나 저장한 파일은 초기화해도 지워지지 않습니다.</p>
+        </div>
+      </section>
+    </div>
+    <dialog id="editor" aria-labelledby="edit-title">
+      <form method="dialog" autocomplete="off" id="edit">
+        <h2 id="edit-title">과목 추가</h2>
+        <div class="subject"><label>과목명<input id="title" maxlength="60" required autofocus /></label>
+          <label>학점<input id="credits" inputmode="decimal" value="3" required /></label></div>
+        <label class="check"><input id="required" type="checkbox" checked />필수 과목</label>
+        <p class="hint">학점은 0.5 단위입니다. 분반의 모든 수업 시간을 추가하세요. 시작과 끝 교시를 모두 포함합니다.</p>
+        <div id="sections"></div>
+        <button type="button" id="more">+ 분반 추가</button>
+        <p role="alert" id="edit-error"></p>
+        <div class="commands"><button type="button" id="close">닫기</button><button class="fill" type="submit">과목 저장</button></div>
+      </form>
+    </dialog>
+    <template id="section-template">
+      <fieldset><div class="line"><label>분반명<input class="section-name" maxlength="24" required /></label><button type="button" class="remove-section">분반 삭제</button></div>
+        <div class="sessions"></div><button type="button" class="more-time">+ 수업 추가</button>
+      </fieldset>
+    </template>
+    <template id="session-template">
+      <div class="slot">
+        <select class="kind" aria-label="수업 방식"><option value="fixed">대면</option><option value="online">온라인 고정</option><option value="async">비동기</option><option value="tbd">시간 미정</option></select>
+        <div class="fixed"><select aria-label="요일" class="day">{Array.from('월화수목금토', d => <option>{d}</option>)}</select>
+          <input class="start" aria-label="시작 교시" type="number" min="1" required value="1" /> –
+          <input class="end" aria-label="끝 교시" type="number" min="1" required value="2" />교시</div>
+        <button type="button" class="remove-time" aria-label="수업 삭제">×</button>
+      </div>
+    </template>
+  </div>
+</Site>
+<script src="../../features/timetable/index.ts"></script>

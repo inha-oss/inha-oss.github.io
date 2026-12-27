@@ -21,7 +21,7 @@ function collect(dir) {
   }
 }
 collect('dist');
-const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
+const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'tools/timetable', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
 for (const key of Object.keys(reviews)) required.push(`${key}/index.html`, `${key.split('/')[0]}/index.html`);
 for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
 const home = new Set(['index.html']);
