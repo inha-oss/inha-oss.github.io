@@ -1,0 +1,24 @@
+<dialog id="calendar-dialog" aria-labelledby="calendar-heading">
+  <form id="calendar-form" method="dialog" autocomplete="off">
+    <div class="line"><h2 id="calendar-heading">캘린더에 담기</h2><button type="button" id="cal-close">닫기</button></div>
+    <p class="hint">현재 조합의 대면 수업만 한국 시각(Asia/Seoul)으로 매주 반복합니다. 공휴일·휴강일은 자동으로 제외하지 않습니다.</p>
+    <p id="cal-skipped"></p>
+    <div id="cal-inputs">
+      <div class="range">
+        <label>학기 시작일<input type="date" id="cal-start" required min="2000-01-01" max="2099-12-31" /></label>
+        <label>학기 종료일 포함<input type="date" id="cal-end" required min="2000-01-01" max="2099-12-31" /></label>
+      </div>
+      <p class="hint">시각은 1교시 09:00, 교시당 30분으로 넣은 예시입니다. 실제 시간표와 대조해 수정하세요.</p>
+      <div id="cal-rows"></div>
+      <button type="submit" class="fill">일정 미리보기</button>
+    </div>
+    <p role="alert" id="cal-alert"></p>
+    <section id="cal-preview" hidden aria-labelledby="cal-review">
+      <h3 id="cal-review" tabindex="-1">저장 전 확인</h3>
+      <p id="cal-period"></p>
+      <ul id="cal-events"></ul>
+      <p class="hint">같은 파일을 다시 가져오면 캘린더 앱에 따라 일정이 중복될 수 있습니다. 저장한 파일은 초기화해도 남습니다.</p>
+      <a class="download" id="cal-file" download="timetable.ics">캘린더 파일 저장 (.ics)</a>
+    </section>
+  </form>
+</dialog>

@@ -19,6 +19,53 @@ test.beforeEach(async ({page})=>{
   await page.locator('#catalog summary').click();
 });
 
+test('분반별 학점으로 계산하고 고정 조합이 아닌 현재 조합만 한국 시각으로 저장한다',async ({page})=>{
+  const requests:string[] = [];
+  page.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+  await load(page,[course,{...data[1],credit:'1.5'}]);
+  await expect(page.locator('#offerings')).toContainText('1.5–3학점');
+  await page.locator('#offerings button').click();
+  await page.locator('#generate').click();
+  await page.locator('#pin').click();
+  await expect(page.locator('#difference')).toContainText('-1.5학점');
+  await expect(page.locator('#baseline')).toContainText('LAB101-001');
+  await expect(page.locator('#current')).toContainText('LAB101-002');
+  await expect(page.locator('#current-summary')).toContainText('검증 미완료');
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('#courses')).toBeHidden();
+  await expect(page.locator('#offerings')).toBeHidden();
+  await expect(page.locator('.schedules table:visible')).toHaveCount(2);
+  await expect(page.locator('#pin')).toBeHidden();
+  await page.emulateMedia({media:'screen'});
+  await page.locator('#calendar').click();
+  await expect(page.locator('#cal-skipped')).toContainText('셀0');
+  await page.locator('#cal-start').fill('2026-03-01');
+  await page.locator('#cal-end').fill('2026-03-13');
+  await page.getByLabel('종료 시각').fill('09:55');
+  await page.getByText('일정 미리보기').click();
+  await expect(page.locator('#cal-preview')).toContainText('매주 토요일 09:30–09:55 · 1회');
+  await page.locator('#cal-end').fill('2026-03-14');
+  const link = page.locator('#cal-file');
+  await expect(link).not.toHaveAttribute('href', /./);
+  await page.getByText('일정 미리보기').click();
+  await expect(page.locator('#cal-preview')).toContainText('2026-03-07 ~ 2026-03-14');
+  const [download] = await Promise.all([page.waitForEvent('download'),link.click()]);
+  expect(download.suggestedFilename()).toBe('timetable.ics');
+  const file = await readFile(await download.path(),'utf8');
+  expect(file).toContain('DTEND;TZID=Asia/Seoul:20260307T095500');
+  expect(file).toContain('SUMMARY:가상자료구조 LAB101-002');
+  expect(file).toContain('RRULE:FREQ=WEEKLY;COUNT=2');
+  expect(file).not.toMatch(/LAB101-001|셀0|비공개문구|테스트 제공처/);
+  await page.keyboard.press('Escape');
+  await expect(link).not.toHaveAttribute('href',/./);
+  await page.locator('#max').fill('1.5');
+  await expect(page.locator('#baseline')).toBeHidden();
+  await page.locator('#generate').click();
+  await expect(page.locator('#choices option')).toHaveCount(1);
+  await expect(page.locator('#details')).toContainText('LAB101-002 · 1.5학점');
+  expect(requests).toEqual([]);
+});
+
 test('기기 내 검색, 분반 선택, 웹 코드 충돌, 내보내기, 전체 초기화', async ({page,context})=>{
   const requests:string[] = [], logs:string[] = [];
   // A blob: worker resolves entirely inside Chrome. No HTTP(S) request is allowed, even to our own origin.

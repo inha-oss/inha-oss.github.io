@@ -60,7 +60,38 @@
   #courses fieldset:focus-within { border-color: var(--primary); }
   dialog { width: min(38rem, 95vw); padding: clamp(14px, 3vw, 26px); border-radius: var(--radius); border: 1px solid var(--line); color: var(--ink); background: var(--paper); }
   dialog::backdrop { background: #08163799; }
-  .section-name { width: 8rem; }
+  .section-name, .section-units { width: 7rem; }
+  #calendar, #cal-inputs .fill { width: 100%; }
+  #cal-rows fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #cal-rows legend { font-weight: 700; font-size: .93rem; max-width: 100%; }
+  #calendar-dialog :is(.hint, #cal-period, #cal-events) { margin-block: 12px; }
+  #calendar-dialog .range { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #cal-preview { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+  #cal-file { color: var(--primary); background: var(--wash); }
+  #cal-alert:not(:empty), #cal-skipped:not(:empty) {
+    color: var(--amber); background: var(--sand); margin-block: 14px; padding: 10px; font-size: .92rem; border-radius: 10px;
+  }
+  .compare-controls { margin-block: 12px; }
+  #pin { color: var(--primary); border-color: currentColor; }
+  #pin[aria-pressed="true"] { background: var(--wash); }
+  #difference { padding: 12px 15px; background: var(--sky); margin-bottom: 18px; border-radius: 12px; font-size: .94rem; }
+  #difference strong { color: var(--primary); }
+  .preview, #calendar-dialog { overflow-wrap: anywhere; }
+  .schedules { display: grid; gap: 18px; margin-block: 14px; }
+  .schedules > section { min-width: 0; }
+  .schedules h3 { font-size: 1.07rem; margin-bottom: 4px; }
+  #current h3 { color: var(--primary); }
+  .schedules p, .schedules li { font-size: .89rem; }
+  .schedules li > div { min-width: 0; }
+  .screen-only { margin-top: 6px; }
+  @media (min-width: 610px) {
+    .schedules:has(#baseline:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 450px) {
+    #calendar-dialog .range { grid-template-columns: minmax(0, 1fr); }
+    #cal-rows fieldset { gap: 6px; }
+    #cal-rows input { padding-inline: 4px; }
+  }
   .slot { display: grid; align-items: center; grid-template-columns: 8rem 1fr 44px; gap: 6px; margin: 12px 0; }
   .slot select, .slot input { padding: 6px; }
   .fixed { gap: 4px; min-width: 0; color: var(--muted); font-size: .95rem; }
@@ -102,5 +133,24 @@
     .section-name { width: 6.5rem; }
     .pages { display: grid; grid-template-columns: 1fr 1fr; }
     .pages select { grid-area: 1 / 1 / 2 / 3; }
+  }
+}
+
+@media print {
+  body:has(#results:not([hidden])) {
+    &, * { color: black !important; background: white !important; box-shadow: none !important; }
+    > :not(main), .planner > :not(#desk), #desk > :not(.desk), .desk > :not(.preview),
+    .preview > :not(.line, #status, #results), .preview .line:not(:has(#result-heading)),
+    #order, #results > :not(#difference, .schedules, .hint:not(.screen-only, #position)) { display: none !important; }
+    #desk, .desk, .preview { display: block; width: 100%; max-width: none; border: none; padding: 0; }
+    .schedules:has(#baseline:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .schedules li, .schedules p, #status, #difference, .hint { font-size: 10pt; }
+    #difference { padding: 0; margin-block: 10pt; }
+    #result-heading { font-size: 15pt; }
+    .schedules li { gap: 6pt; padding-block: 5pt; }
+    table, li, #difference { break-inside: avoid; }
+    h3, .schedules section > p { break-after: avoid; }
+    td, th, li b { border: 1px solid black; height: 18pt; }
+    li b { width: 18pt; }
   }
 }

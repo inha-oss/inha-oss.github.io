@@ -2,7 +2,7 @@ import Solver from './solver.worker?worker&inline';
 import { creditUnits } from '../../lib/timetable/validate';
 import { Runner } from './runner';
 import { edit } from './editor';
-import { examples, forWorker, normalize, describe, subjectName, type Subject } from './model';
+import { creditRange, examples, forWorker, normalize, describe, subjectName, type Subject } from './model';
 import { setupCatalog } from './catalog';
 import { button, get, input, node, select } from './dom';
 import { clearResults, present } from './results';
@@ -80,7 +80,7 @@ function render() {
     const panel = node('fieldset');
     const head = node('div');
     head.className = 'line';
-    const title = node('strong', `${subjectName(subject)} · ${subject.creditUnits / 2}학점`);
+    const title = node('strong', `${subjectName(subject)} · ${creditRange(subject).label}`);
     title.id = `course-${subject.courseKey}`;
     panel.setAttribute('aria-labelledby', title.id);
     const modify = node('button', '수정'), remove = node('button', '삭제');
@@ -89,7 +89,7 @@ function render() {
     head.append(title, modify, remove);
     panel.append(head, checkbox('필수', subject.required, required => { subject.required = required; }));
     for (const section of subject.sections) {
-      const label = `${section.name}분반 · ${section.sessions.map(describe).join(' / ')}`;
+      const label = `${section.name}분반 · ${(section.creditUnits ?? subject.creditUnits) / 2}학점 · ${section.sessions.map(describe).join(' / ')}`;
       panel.append(checkbox(label, section.enabled, enabled => { section.enabled = enabled; }));
     }
     courses.append(panel);
@@ -121,6 +121,7 @@ function reset() {
   render();
 }
 button('#reset').onclick = () => { reset(); add.focus(); };
+button('#print').onclick = () => window.print();
 window.addEventListener('pagehide', () => {
   get<HTMLDialogElement>('#editor').close();
   reset();
