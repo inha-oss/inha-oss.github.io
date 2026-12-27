@@ -1,0 +1,17 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+const title = '안드로이드 시간표 변환 지원 종료';
+const intro = 'Android 참고본과 XML 변환기의 배포와 기술 지원을 종료했습니다. 학교 공식 앱의 운영과는 무관합니다.';
+---
+<Site title={title} description={intro}>
+  <Heading category="PROJECT" title={title} intro={intro} />
+  <section class="wrap block reading">
+    <h2 id="development" tabindex="-1">캘린더에 시간표를 넣으려면</h2>
+    <p>새 조합기는 기존 XML 파일을 읽지 않습니다. 수업을 직접 입력하거나 이용이 허용된 강의 목록으로 시간표를 만든 뒤 한국 시각 기준으로 일정을 확인하고 .ics 파일을 저장하세요.</p>
+    <div class="actions" id="contribute">
+      <a class="next" href="/tools/timetable/">시간표에서 캘린더 파일 만들기</a>
+      <a class="next" href="/projects/">공개 프로젝트</a><a class="next" href="/support/">문의·제보</a>
+    </div>
+  </section>
+</Site>

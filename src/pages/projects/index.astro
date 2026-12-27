@@ -31,7 +31,7 @@ const options = Object.values(pathways);
           </select>
           <select aria-label="첫 기여 난이도" id="level">
             <option value="">모든 난이도</option>
-            {['입문', '기초', '응용'].map(name => <option>{name}</option>)}
+            {[...new Set(options.map(p => p.level))].map(name => <option>{name}</option>)}
           </select>
           <select aria-label="기여 분야" id="field">
             <option value="">모든 기여 분야</option>
@@ -49,9 +49,15 @@ const options = Object.values(pathways);
       <div class="cards" id="project-list">
         {projects.map(project => <ProjectCard project={project} browse />)}
       </div>
+      <div class="actions retired">
+        <strong>지원 종료 안내</strong>
+        <a class="next" href="/projects/notifier/">인하마루 알리미 제거 방법</a>
+        <a class="next" href="/projects/android/">안드로이드 시간표 변환 안내</a>
+      </div>
   </section>
 </Site>
 <style>
+  .retired { margin-top: 32px; gap: 4px 20px; }
   [inert] { visibility: hidden; }
   @media (scripting: none) { [inert] { display: none; } }
   .facets { display: flex; flex-wrap: wrap; gap: 8px; }

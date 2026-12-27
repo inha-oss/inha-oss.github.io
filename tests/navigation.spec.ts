@@ -88,11 +88,11 @@ test("/join/ 초대 요청 양식 외부 링크", async ({ page }) => {
 
 test.describe("JS 끈 모바일", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  test("메뉴 전부와 프로젝트 카드 다섯 개 표시", async ({ page }) => {
+  test("메뉴 전부와 지원 중인 프로젝트 카드 표시", async ({ page }) => {
     await page.goto("/projects/");
     await expect(page.locator("header nav#links a")).toHaveText(menu.map(([label]) => label));
     for (const a of await page.locator("header nav#links a").all()) await expect(a).toBeVisible();
-    await expect(page.locator(".cards article")).toHaveCount(5);
+    await expect(page.locator(".cards article h3")).toHaveText(["수강 시간표 생성기", "교수님께 감사 한마디", "계정 확인 모듈"]);
     for (const c of await page.locator(".cards article").all()) await expect(c).toBeVisible();
   });
 });
