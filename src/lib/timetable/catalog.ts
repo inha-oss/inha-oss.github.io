@@ -5,8 +5,12 @@ export interface Offering {
   code: string;
   name: string;
   creditUnits: number;
-  departments: string[];
-  sections: { name: string; sessions: Session[]; creditUnits?: number }[];
+  sections: {
+    name: string;
+    sessions: Session[];
+    creditUnits?: number;
+    listings: { departments: string[]; categories: string[] }[];
+  }[];
 }
 export interface Catalog {
   term: string;
@@ -53,15 +57,22 @@ function times(value: unknown): Session[] {
   return sessions;
 }
 
+function labels(value: unknown, fieldName: string) {
+  if (value == null || value === '') return [];
+  return field(value, 512, fieldName).split(' · ').map(s => s.trim()).filter(Boolean);
+}
+
 function parseRows(text: string, tsv: boolean): unknown[] {
   if (tsv) {
-    const [header, ...rows] = text.trimEnd().split(/\r?\n/);
-    if (header !== headings.join('\t')) throw new CatalogError(`TSV 첫 줄에는 ${headings.join(' · ')} 순서로 탭을 넣어 주세요.`);
+    const [header, ...rows] = text.replace(/[\r\n]+$/, '').split(/\r?\n/);
+    const base = headings.join('\t');
+    const categorized = header === `${base}\t이수구분`;
+    if (!categorized && header !== base) throw new CatalogError(`TSV 첫 줄에는 ${headings.join(' · ')} 순서로 탭을 넣고 마지막에 이수구분을 추가할 수 있습니다.`);
     return rows.map((row, i) => {
       const fields = row.split('\t');
-      if (fields.length !== headings.length) throw new CatalogError(`TSV ${i + 2}행의 열 수를 확인하세요.`);
-      const [sno, subject, credit, deptName, time] = fields;
-      return { sno, subject, credit, deptName, time };
+      if (fields.length !== headings.length + Number(categorized)) throw new CatalogError(`TSV ${i + 2}행의 열 수를 확인하세요.`);
+      const [sno, subject, credit, deptName, time, category] = fields;
+      return { sno, subject, credit, deptName, time, category };
     });
   }
   const parsed = JSON.parse(text);
@@ -102,21 +113,18 @@ export function parseCatalog(files: {name: string; text: string}[], meta: Omit<C
       const sessions = times(row.time);
       let course = courses.get(code);
       if (!course) {
-        course = { code, name:title, creditUnits:units, departments:[], sections:[] };
+        course = { code, name:title, creditUnits:units, sections:[] };
         courses.set(code, course);
       }
       if (title !== course.name) throw new CatalogError('같은 학수번호의 과목명이 다릅니다.');
-      if (row.deptName != null && row.deptName !== '') {
-        for (const department of field(row.deptName, 512, '학과').split(' · ')) {
-          if (!course.departments.includes(department)) course.departments.push(department);
-        }
-      }
+      const listing = {departments:labels(row.deptName,'학과'), categories:labels(row.category,'이수 구분')};
       const existing = sections.get(sno);
       if (existing) {
         if ((existing.creditUnits ?? course.creditUnits) !== units) throw new CatalogError('같은 분반의 학점이 다릅니다.');
         if (JSON.stringify(existing.sessions) !== JSON.stringify(sessions)) throw new CatalogError('같은 분반의 교시가 다릅니다.');
+        existing.listings.push(listing);
       } else {
-        const item = {name:section, sessions, creditUnits:units === course.creditUnits ? undefined : units};
+        const item = {name:section, sessions, creditUnits:units === course.creditUnits ? undefined : units, listings:[listing]};
         course.sections.push(item);
         sections.set(sno, item);
       }
