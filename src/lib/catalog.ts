@@ -4,10 +4,8 @@ import { projectState } from './status.ts';
 // Changing this list is a separate public-source and link review.
 const sources = {
   timetable: ['inha-sugang-timetable-generator', 'ISC'],
-  notifier: ['inha-fcc-notifier', 'MIT'],
   appreciation: ['inha-professor-appreciation', null],
   login: ['inha-login-fetcher', 'MIT'],
-  android: ['inha-univ-official-applicaiton', null],
 } as const;
 export type Slug = keyof typeof sources;
 

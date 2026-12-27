@@ -15,9 +15,9 @@ test('이용 상태와 기술·과제·검색 조건의 교집합을 찾고 키�
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByRole('button', {name:'조건 초기화'}).press('Enter');
   await expect(page.getByRole('searchbox')).toBeFocused();
-  await page.getByRole('searchbox').fill('gradle');
+  await page.getByRole('searchbox').fill('nuxt');
   await results.getByRole('link', {name:/첫 기여/}).click();
-  await expect(page).toHaveURL('/projects/android/#contribute');
+  await expect(page).toHaveURL('/projects/timetable/#contribute');
   await expect(page.locator('#contribute')).toBeInViewport();
 });
 

@@ -1,0 +1,18 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+const title = '인하마루 알리미 지원 종료';
+const intro = 'Chrome 확장 프로그램의 배포와 업데이트를 종료했습니다. 기존 설치본은 자동으로 제거되지 않습니다.';
+---
+<Site title={title} description={intro}>
+  <Heading category="PROJECT" title={title} intro={intro} />
+  <section class="wrap block reading">
+    <h2 id="development" tabindex="-1">설치한 확장 프로그램 제거하기</h2>
+    <p>Chrome의 ‘확장 프로그램 관리’에서 인하마루 알리미를 끄고 ‘세부정보’에서 사이트 접근 권한을 확인한 뒤 ‘삭제’를 선택하세요. 설치한 프로필마다 확인하고 운영체제에 남은 알림 기록도 별도로 정리하세요.</p>
+    <p>홈페이지는 자동으로 새 글을 확인하거나 알림을 보내지 않습니다. 카페에서 직접 공지사항을 확인하세요.</p>
+    <div class="actions" id="contribute">
+      <a class="next" href="/news/fcc-cafe/">설치 없이 카페 소식 확인하기</a>
+      <a class="next" href="/projects/">공개 프로젝트</a><a class="next" href="/support/">문의·제보</a>
+    </div>
+  </section>
+</Site>
