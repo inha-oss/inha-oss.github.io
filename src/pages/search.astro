@@ -1,0 +1,88 @@
+---
+import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
+import { directory } from '../lib/directory';
+import { indexUpdate } from '../lib/discovery';
+const intro = '프로젝트와 도구, 소식과 행사, 배움터와 문서를 함께 찾아보세요. 검색어는 이 페이지 안에서만 사용합니다.';
+---
+<Site title="통합 검색" description={intro}>
+  <Heading category="SEARCH" title="통합 검색" intro={intro} />
+  <section class="wrap block" aria-label="공개 콘텐츠">
+    <div id="finder" hidden>
+      <div class="search">
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span class="sr">사이트 전체 검색</span>
+          <input type="search" aria-controls="results" placeholder="시간표, 첫 기여, 행사 등" autocomplete="off" spellcheck="false" />
+        </label>
+        <div role="group" class="filters" aria-label="검색 범위">
+          {['전체', ...new Set(directory.map(d => d.group))].map((label, i) => (
+            <button aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="results">{label}</button>
+          ))}
+        </div>
+      </div>
+      <div class="totals"><span role="status"></span><button id="clear">조건 초기화</button></div>
+      <p class="empty" hidden>일치하는 항목이 없어요. 단어를 줄이거나 다른 범위를 골라 보세요.</p>
+    </div>
+    <ul id="results">
+      {directory.map(({ group, title, description, href, fields }) => (
+        <li data-kind={group} data-index={indexUpdate([group, title, description, ...fields])}>
+          <a href={href}>
+            <span>{group}</span><div><h2>{title}</h2><p>{description}</p></div>
+            <svg aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Site>
+<script>
+  import { matchesUpdate, queryTerms } from '../lib/discovery';
+  const finder = document.querySelector<HTMLElement>('#finder')!;
+  const search = finder.querySelector('input')!;
+  const buttons = finder.querySelectorAll('.filters button');
+  const count = finder.querySelector('[role="status"]')!;
+  const empty = finder.querySelector<HTMLElement>('.empty')!;
+  const results = document.querySelectorAll<HTMLElement>('#results li');
+  let selected = buttons[0];
+  function update() {
+    const terms = queryTerms(search.value);
+    let total = 0;
+    for (const row of results) {
+      row.hidden = (selected !== buttons[0] && row.dataset.kind !== selected.textContent) || !matchesUpdate(row.dataset.index!, terms);
+      if (!row.hidden) total++;
+    }
+    count.textContent = `${selected.textContent} · ${total}건`;
+    empty.hidden = total !== 0;
+  }
+  function select(button: Element) {
+    selected.setAttribute('aria-pressed', 'false');
+    selected = button;
+    selected.setAttribute('aria-pressed', 'true');
+    update();
+  }
+  for (const button of buttons) button.addEventListener('click', () => select(button));
+  search.addEventListener('input', update);
+  finder.querySelector('#clear')!.addEventListener('click', () => {
+    search.value = '';
+    select(buttons[0]);
+    search.focus();
+  });
+  finder.hidden = false;
+  update();
+</script>
+<style>
+  .search { margin-bottom: 12px; }
+  .filters { display: flex; width: auto; }
+  .filters button { padding-inline: 12px; }
+  .totals, li a { display: flex; align-items: center; gap: 16px; }
+  .totals { justify-content: space-between; color: var(--muted); }
+  #clear { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+  ul { padding: 0; list-style: none; margin: 12px 0 0; }
+  li a { border-top: 1px solid var(--line); padding-block: 22px; text-decoration: none; }
+  li a:hover h2 { color: var(--primary); text-decoration: underline; }
+  li span { flex: none; min-width: 6em; text-align: center; font-weight: 700; background: var(--wash); border-radius: 18px; font-size: .85rem; padding: 5px 10px; }
+  h2 { font-size: 1.22rem; color: var(--ink); margin-bottom: 5px; }
+  svg { margin-left: auto; }
+  @media (max-width: 560px) { li a { display: grid; grid-template-columns: 1fr auto; gap: 10px; } li span { justify-self: start; } li div { grid-column: 1 / -1; } li svg { grid-column: 2; grid-row: 1; } }
+</style>

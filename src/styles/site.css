@@ -115,7 +115,7 @@ footer .wrap { padding-block: 32px; gap: 20px; flex-wrap: wrap; }
 footer .wrap div { margin-right: auto; }
 footer p { margin-top: 5px; }
 nav a:hover, .github:hover, footer a:hover, article a:hover, .resources a:hover, .next:hover, aside a:hover { color: var(--primary); text-decoration: underline; }
-.icon:hover, .secondary:hover, .filters [aria-pressed="false"]:hover { background: var(--wash); }
+.icon[aria-current], .icon:hover, .secondary:hover, .filters [aria-pressed="false"]:hover { background: var(--wash); }
 .primary:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -131,12 +131,13 @@ nav a:hover, .github:hover, footer a:hover, article a:hover, .resources a:hover,
   .summary br { display: none; }
   .split, .guide { grid-template-columns: 1fr; gap: 28px; }
   .bar .github { display: none; }
+  .utilities { gap: 6px; }
 }
 @media (max-width: 760px) {
   .brand { font-size: 1.2rem; gap: 8px; }
   .brand img { width: 32px; height: 32px; }
   .bar { min-height: 68px; gap: 8px; flex-wrap: wrap; padding-block: 10px; }
-  .utilities { gap: 12px; }
+  .utilities { gap: 8px; }
   header nav { flex-basis: 100%; order: 3; gap: 6px 24px; }
   .enhanced .utilities { margin: 0; }
   .enhanced #menu { margin-left: auto; }
@@ -166,6 +167,8 @@ nav a:hover, .github:hover, footer a:hover, article a:hover, .resources a:hover,
   article { padding: 20px 20px 12px; }
 }
 @media (max-width: 369px) {
+  .brand { font-size: 1.04rem; gap: 4px; }
+  .bar, .utilities { gap: 4px; }
   .hero a { flex-basis: 100%; }
   .filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
