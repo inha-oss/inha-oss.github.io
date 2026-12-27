@@ -6,7 +6,7 @@ export interface Offering {
   name: string;
   creditUnits: number;
   departments: string[];
-  sections: { name: string; sessions: Session[] }[];
+  sections: { name: string; sessions: Session[]; creditUnits?: number }[];
 }
 export interface Catalog {
   term: string;
@@ -73,7 +73,7 @@ export function parseCatalog(files: {name: string; text: string}[], meta: Omit<C
   const source = field(meta.source, 60, '자료 출처');
   if (!/^\d{4}학년도 (1학기|2학기|여름학기|겨울학기)$/.test(meta.term)) throw new CatalogError('학년도와 학기를 확인하세요.');
   const courses = new Map<string, Offering>();
-  const sections = new Map<string, Session[]>();
+  const sections = new Map<string, Offering['sections'][number]>();
   let date = meta.date;
   let metadataSeen = false;
   for (const { name, text } of files) {
@@ -105,7 +105,7 @@ export function parseCatalog(files: {name: string; text: string}[], meta: Omit<C
         course = { code, name:title, creditUnits:units, departments:[], sections:[] };
         courses.set(code, course);
       }
-      if (title !== course.name || units !== course.creditUnits) throw new CatalogError('같은 학수번호의 과목명이나 학점이 다릅니다.');
+      if (title !== course.name) throw new CatalogError('같은 학수번호의 과목명이 다릅니다.');
       if (row.deptName != null && row.deptName !== '') {
         for (const department of field(row.deptName, 512, '학과').split(' · ')) {
           if (!course.departments.includes(department)) course.departments.push(department);
@@ -113,10 +113,12 @@ export function parseCatalog(files: {name: string; text: string}[], meta: Omit<C
       }
       const existing = sections.get(sno);
       if (existing) {
-        if (JSON.stringify(existing) !== JSON.stringify(sessions)) throw new CatalogError('같은 분반의 교시가 다릅니다.');
+        if ((existing.creditUnits ?? course.creditUnits) !== units) throw new CatalogError('같은 분반의 학점이 다릅니다.');
+        if (JSON.stringify(existing.sessions) !== JSON.stringify(sessions)) throw new CatalogError('같은 분반의 교시가 다릅니다.');
       } else {
-        course.sections.push({name:section, sessions});
-        sections.set(sno, sessions);
+        const item = {name:section, sessions, creditUnits:units === course.creditUnits ? undefined : units};
+        course.sections.push(item);
+        sections.set(sno, item);
       }
     }
   }

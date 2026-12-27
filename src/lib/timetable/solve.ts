@@ -77,7 +77,7 @@ export function solve(job: Job): Result {
       return;
     }
     const sections = courses[depth].sections;
-    const next = total + courses[depth].creditUnits;
+    const defaultUnits = courses[depth].creditUnits;
     // 다음 분기가 실제로 존재할 때만 예산 소진으로 판정한다.
     const branches = sections.length + (courses[depth].required ? 0 : 1);
     for (let k = 0; k < branches; k++) {
@@ -88,7 +88,9 @@ export function solve(job: Job): Result {
       attempts++;
       if (k === sections.length) {
         visit(depth + 1, total, count);
-      } else if (next <= maxUnits && fits(depth, sections[k])) {
+      } else {
+        const next = total + (sections[k].creditUnits ?? defaultUnits);
+        if (next > maxUnits || !fits(depth, sections[k])) continue;
         chosen[depth] = k;
         visit(depth + 1, next, count + 1);
         chosen[depth] = -1;

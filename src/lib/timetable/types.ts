@@ -1,6 +1,6 @@
 export type Fixed = { kind: 'fixed'; day: number; start: number; end: number };
 export type Session = Fixed | { kind: 'async' } | { kind: 'tbd'; web?: number };
-export interface Section { sectionKey: string; sessions: Session[] }
+export interface Section { sectionKey: string; sessions: Session[]; creditUnits?: number }
 export interface Course { courseKey: string; required: boolean; creditUnits: number; sections: Section[] }
 export interface Job { type: 'solve'; jobId: number; minUnits: number; maxUnits: number; courses: Course[] }
 export interface Combination { sectionKeys: string[]; unverifiedKeys: string[] }

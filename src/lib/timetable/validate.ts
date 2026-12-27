@@ -22,11 +22,13 @@ export function invalidField(job: Job): string | undefined {
     if (!course.courseKey || courseKeys.has(course.courseKey)) return `${field}.courseKey`;
     courseKeys.add(course.courseKey);
     if (typeof course.required !== 'boolean') return `${field}.required`;
-    total += course.creditUnits;
-    if (!natural(course.creditUnits) || !natural(total)) return `${field}.creditUnits`;
+    if (!natural(course.creditUnits)) return `${field}.creditUnits`;
+    let largest = 0;
     if (!course.sections.length) return `${field}.sections`;
     for (const [s, section] of course.sections.entries()) {
       const key = `${field}.sections.${s}`;
+      if (section.creditUnits !== undefined && !natural(section.creditUnits)) return `${key}.creditUnits`;
+      largest = Math.max(largest, section.creditUnits ?? course.creditUnits);
       if (!section.sectionKey || sectionKeys.has(section.sectionKey)) return `${key}.sectionKey`;
       sectionKeys.add(section.sectionKey);
       if (!section.sessions.length) return `${key}.sessions`;
@@ -43,5 +45,7 @@ export function invalidField(job: Job): string | undefined {
         }
       }
     }
+    total += largest;
+    if (!natural(total)) return `${field}.creditUnits`;
   }
 }
