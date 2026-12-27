@@ -1,5 +1,6 @@
 /* The timetable is a separate tool: no form or grid styles leak into guides. */
 .planner {
+  min-height: 100svh;
   .planner-head { padding-block: 34px; }
   .semester { margin-top: 26px; padding: 0 22px; border-radius: var(--radius); border: 1px solid var(--line); }
   summary { padding: 14px 0; color: var(--primary); font-weight: 700; cursor: pointer; }
