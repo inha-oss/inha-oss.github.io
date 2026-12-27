@@ -1,0 +1,282 @@
+[
+  {
+    "part": "A",
+    "number": "01",
+    "title": "조직 현황 진단과 계획 읽는 법",
+    "file": "organization-review",
+    "question": "어디에서 시작하고 같은 규칙은 어느 문서에서 고치나요?"
+  },
+  {
+    "part": "A",
+    "number": "02",
+    "title": "미션·비전·핵심 가치",
+    "file": "mission",
+    "question": "첫 학기 성과와 가치 충돌을 어떻게 판단할까요?"
+  },
+  {
+    "part": "A",
+    "number": "03",
+    "title": "참여 대상과 운영진 역할",
+    "file": "membership",
+    "question": "회원, 기여자, 운영진은 무엇이 다른가요?"
+  },
+  {
+    "part": "A",
+    "number": "04",
+    "title": "프로젝트 등록·승인·공개·보관",
+    "file": "project-policy",
+    "question": "등록과 실제 배포에 각각 어떤 허가가 필요한가요?"
+  },
+  {
+    "part": "A",
+    "number": "05",
+    "title": "정관 및 운영 규정",
+    "file": "governance",
+    "question": "누가 투표하고 정족수와 이해충돌을 어떻게 처리하나요?"
+  },
+  {
+    "part": "A",
+    "number": "06",
+    "title": "행동강령 및 분쟁 해결",
+    "file": "dispute-resolution",
+    "question": "보호 조치, 소명, 독립 재심은 어떻게 진행하나요?"
+  },
+  {
+    "part": "A",
+    "number": "07",
+    "title": "저작권·지식재산권·AI 활용",
+    "file": "ip-and-ai",
+    "question": "무엇을 재사용하고 AI에 제공할 수 있나요?"
+  },
+  {
+    "part": "A",
+    "number": "08",
+    "title": "개인정보 보호",
+    "file": "privacy-policy",
+    "question": "어떤 정보가 필요하며 유출이나 탈퇴에 어떻게 대응하나요?"
+  },
+  {
+    "part": "A",
+    "number": "08",
+    "title": "보안 및 사고 대응",
+    "file": "security-policy",
+    "question": "어떤 정보가 필요하며 유출이나 탈퇴에 어떻게 대응하나요?"
+  },
+  {
+    "part": "B",
+    "number": "09",
+    "title": "GitHub 조직·팀·접근 권한",
+    "file": "github-access",
+    "question": "업무별로 무엇을 부여하고 어떻게 회수하나요?"
+  },
+  {
+    "part": "B",
+    "number": "10",
+    "title": "회원 인증·가입·온보딩",
+    "file": "onboarding",
+    "question": "공개 기여에서 회원 등록과 첫 작업까지 어떻게 안내하나요?"
+  },
+  {
+    "part": "B",
+    "number": "11",
+    "title": "기여 검토와 활동 인정",
+    "file": "contributions",
+    "question": "비공개·비개발 기여와 명부 누락은 어떻게 확인하나요?"
+  },
+  {
+    "part": "B",
+    "number": "12",
+    "title": "졸업·탈퇴·세대교체와 인수인계",
+    "file": "succession",
+    "question": "후임이 없거나 인계에 실패하면 누가 무엇을 하나요?"
+  },
+  {
+    "part": "B",
+    "number": "13",
+    "title": "재정·후원·외부 협력",
+    "file": "finance",
+    "question": "비용은 누가 승인하고 어떤 후원 조건은 거절하나요?"
+  },
+  {
+    "part": "B",
+    "number": "14",
+    "title": "교육·스터디·멘토링",
+    "file": "education",
+    "question": "모집·교육·안전·자료 공개를 어떻게 운영하나요?"
+  },
+  {
+    "part": "C",
+    "number": "15",
+    "title": "기술·권리·보안 자산 조사",
+    "file": "asset-inventory",
+    "question": "기본 브랜치 외에 어떤 자료와 이용 경로를 확인해야 하나요?"
+  },
+  {
+    "part": "C",
+    "number": "16",
+    "title": "홈페이지 기능 수용 범위",
+    "file": "homepage-features",
+    "question": "무엇을 새로 설계하고 어떤 기능·데이터는 옮기지 않나요?"
+  },
+  {
+    "part": "C",
+    "number": "20",
+    "title": "백업·이전·검증·삭제 승인",
+    "file": "migration-approval",
+    "question": "무엇을 복원해야 하며 언제 전환이나 삭제를 중단하나요?"
+  },
+  {
+    "part": "D",
+    "number": "21",
+    "title": "브랜드 정체성과 포지셔닝",
+    "file": "brand-strategy",
+    "question": "학교 공식 기관과 어떻게 구별하나요?"
+  },
+  {
+    "part": "D",
+    "number": "22",
+    "title": "심벌과 시각 아이덴티티",
+    "file": "visual-identity",
+    "question": "‘이음’ 심벌은 어디에 어떻게 쓰나요?"
+  },
+  {
+    "part": "D",
+    "number": "23",
+    "title": "디자인 시스템",
+    "file": "design-system",
+    "question": "두 테마의 색상·글꼴·컴포넌트를 어떻게 통일하나요?"
+  },
+  {
+    "part": "D",
+    "number": "24",
+    "title": "사용자 유형과 핵심 경험",
+    "file": "user-journeys",
+    "question": "누가 어떤 일을 마치면 성공인가요?"
+  },
+  {
+    "part": "D",
+    "number": "25",
+    "title": "정보 구조와 사이트맵",
+    "file": "site-map",
+    "question": "어떤 주소를 제공하고 기존 주소는 어떻게 유지하나요?"
+  },
+  {
+    "part": "D",
+    "number": "26",
+    "title": "페이지별 기능과 사용자 흐름",
+    "file": "page-flows",
+    "question": "정상 동작과 실패 시 대안은 무엇인가요?"
+  },
+  {
+    "part": "D",
+    "number": "27",
+    "title": "반응형 UI·접근성·다크 모드",
+    "file": "responsive-accessibility",
+    "question": "모바일과 키보드로 같은 작업이 가능한가요?"
+  },
+  {
+    "part": "D",
+    "number": "28",
+    "title": "콘텐츠 전략과 디자인 프로토타입",
+    "file": "content-prototype",
+    "question": "직접 실행하고 콘텐츠 공개 조건을 검토하려면 어떻게 하나요?"
+  },
+  {
+    "part": "E",
+    "number": "29",
+    "title": "기술 스택과 아키텍처",
+    "file": "platform-architecture",
+    "question": "왜 정적 사이트부터 시작하고 어떤 경우에 구조를 바꾸나요?"
+  },
+  {
+    "part": "E",
+    "number": "30",
+    "title": "프론트엔드와 컴포넌트",
+    "file": "frontend-architecture",
+    "question": "화면과 계산을 어떻게 나누고 취소·부분 결과를 처리하나요?"
+  },
+  {
+    "part": "E",
+    "number": "31",
+    "title": "백엔드와 API",
+    "file": "service-contracts",
+    "question": "서버 없이 어디까지 가능하며 별도 API가 필요한 때는 언제인가요?"
+  },
+  {
+    "part": "E",
+    "number": "32",
+    "title": "데이터베이스와 데이터 모델",
+    "file": "data-model",
+    "question": "어떤 원고를 공개하고 어떤 정보는 저장하지 않나요?"
+  },
+  {
+    "part": "E",
+    "number": "33",
+    "title": "인증·인가와 계정 관리",
+    "file": "identity-access",
+    "question": "기여·회원 자격·저장소 접근·배포 권한은 어떻게 다른가요?"
+  },
+  {
+    "part": "E",
+    "number": "34",
+    "title": "GitHub 연동과 자동화",
+    "file": "github-automation",
+    "question": "외부 기여자의 검사와 운영 배포를 어떻게 분리하나요?"
+  },
+  {
+    "part": "E",
+    "number": "35",
+    "title": "인프라·배포와 비용",
+    "file": "hosting-costs",
+    "question": "기존 시간표 주소를 유지하면서 운영비와 사용량을 어떻게 관리하나요?"
+  },
+  {
+    "part": "E",
+    "number": "36",
+    "title": "보안·성능·확장성과 장애 대응",
+    "file": "platform-reliability",
+    "question": "무엇을 측정하고 장애가 나면 누가 어떻게 복구하나요?"
+  },
+  {
+    "part": "F",
+    "number": "37",
+    "title": "개발 로드맵과 마일스톤",
+    "file": "delivery-roadmap",
+    "question": "누가 어떤 증거를 확인해야 다음 단계로 넘어가나요?"
+  },
+  {
+    "part": "F",
+    "number": "38",
+    "title": "기능 우선순위와 첫 기여 과제",
+    "file": "feature-priorities",
+    "question": "첫 공개에 꼭 필요한 것과 나중에 할 일은 무엇인가요?"
+  },
+  {
+    "part": "F",
+    "number": "39",
+    "title": "테스트 전략과 품질 보증",
+    "file": "quality-assurance",
+    "question": "공개 경로와 시간표 계산을 어떻게 따로 검증하나요?"
+  },
+  {
+    "part": "F",
+    "number": "40",
+    "title": "저장소 이전·통합·폐기 실행 계획",
+    "file": "repository-transition",
+    "question": "어떤 의존성을 먼저 풀고 언제 원본을 유지해야 하나요?"
+  },
+  {
+    "part": "F",
+    "number": "41",
+    "title": "정식 출시와 서비스 운영",
+    "file": "launch-operations",
+    "question": "첫 게시가 실패하거나 기존 주소가 깨지면 어떻게 대응하나요?"
+  },
+  {
+    "part": "F",
+    "number": "42",
+    "title": "성과 측정과 세대 인수인계",
+    "file": "semester-continuity",
+    "question": "참여 기회와 응답률을 어떻게 세고 인수 완료를 어떻게 판단하나요?"
+  }
+]

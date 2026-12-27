@@ -1,0 +1,81 @@
+---
+import { parts, plans } from '../lib/plans';
+import { indexUpdate } from '../lib/discovery';
+const count = new Set(plans.map(p => p.number)).size;
+---
+<section class="wrap block plans" aria-labelledby="plans">
+  <div class="section-head">
+    <h2 id="plans" tabindex="-1">공개 계획안</h2>
+    <a class="next" href="https://github.com/inha-oss/.github#계획안-찾기">GitHub 원본 목차 <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+  <p><strong>검토용 · 미시행</strong> — 전체 42개 번호 중 공개된 {count}개를 모았습니다. 08번은 개인정보 보호와 보안 문서로 나뉩니다. <a href="#section-1">현행 기여 안내</a>와 구분해 읽어 주세요.</p>
+  <div id="plan-search" hidden>
+    <div class="search">
+      <label>계획안 검색<input type="search" placeholder="번호, 제목, 질문" aria-controls="plan-list" autocomplete="off" spellcheck="false" /></label>
+      <select aria-label="계획 분류" aria-controls="plan-list">
+        <option value="">모든 분류</option>
+        {Object.entries(parts).map(([part, topic]) => <option value={part}>{part} · {topic}</option>)}
+      </select>
+      <button>조건 초기화</button>
+    </div>
+    <p role="status"></p>
+  </div>
+  <ul id="plan-list">
+    {plans.map(plan => (
+      <li id={`plan-${plan.file}`} tabindex="-1" data-part={plan.part}
+        data-index={indexUpdate([plan.number, plan.title, plan.topic, plan.question])}>
+        <a href={plan.href}>
+          <span>{plan.part} · {plan.number}</span>
+          <div><strong>{plan.title}</strong><p>{plan.question}</p></div>
+          <svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<script>
+  import { matchesUpdate, queryTerms } from '../lib/discovery';
+  const controls = document.querySelector<HTMLElement>('#plan-search')!;
+  const input = controls.querySelector('input')!;
+  const category = controls.querySelector('select')!;
+  const status = controls.querySelector('[role="status"]')!;
+  const items = document.querySelectorAll<HTMLElement>('#plan-list li');
+  function filter() {
+    const terms = queryTerms(input.value);
+    let visible = 0;
+    for (const item of items) {
+      item.hidden = (category.value !== '' && category.value !== item.dataset.part) || !matchesUpdate(item.dataset.index!, terms);
+      if (!item.hidden) visible++;
+    }
+    status.textContent = visible ? `공개 문서 ${visible}건 · 링크를 누르면 GitHub에서 열립니다.` : '일치하는 문서가 없어요. 검색어를 줄이거나 분류를 바꿔 보세요.';
+  }
+  input.addEventListener('input', filter);
+  category.addEventListener('change', filter);
+  controls.querySelector('button')!.addEventListener('click', () => {
+    input.value = category.value = '';
+    filter();
+    input.focus();
+  });
+  controls.hidden = false;
+  filter();
+</script>
+<style>
+  .plans { border-top: 1px solid var(--line); }
+  #plans, li { scroll-margin-top: 22px; }
+  .plans > p strong { color: var(--amber); }
+  .search { justify-content: start; margin: 22px 0 10px; }
+  .search label { flex: 1 1 18rem; min-width: 0; }
+  select { background: var(--paper); color: inherit; max-width: 100%; font: inherit; border: 1px solid var(--line); border-radius: var(--control); min-height: 46px; padding-inline: 12px; }
+  button { margin-left: auto; color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: .22em; }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  li { border-bottom: 1px solid var(--line); }
+  li:target { background: var(--sky); }
+  li a { display: flex; gap: 14px; align-items: start; padding-block: 20px; text-decoration: none; }
+  li a:hover strong { text-decoration: underline; }
+  li svg { margin: 6px 6px 0 auto; }
+  li span { white-space: nowrap; font-size: .9rem; font-weight: 750; border-radius: 8px; background: var(--wash); padding: 3px 9px; }
+  li strong { color: var(--ink); font-size: 1.1rem; }
+  li p { font-size: .94rem; margin-top: 4px; }
+  @media(max-width: 880px) { ul { grid-template-columns: 1fr; } }
+  @media(max-width: 520px) { select { width: 100%; } .search { gap: 6px; } li a { gap: 8px; } }
+</style>
