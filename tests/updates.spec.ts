@@ -139,7 +139,9 @@ test.describe('JavaScript 없이', () => {
     await expect(page.getByRole('link', { name: '조직의 행사 종료 안내 읽기' })).toHaveAttribute('href',
       encodeURI('https://github.com/inha-oss/.github/blob/main/docs/project-lifecycle.md#2023-스승의-날'));
     await expect(page.locator('main a[download]')).toHaveCount(0);
-    await page.goto('/projects/login/');
+    await page.goto('/projects/login/#contribute');
+    await expect(page.locator('#contribute')).toBeInViewport();
+    await expect(page.locator('main form, main input, main textarea, main a[download], main a[href^="https:"]')).toHaveCount(0);
     await page.getByRole('link', { name: /학교 로그인 없이/ }).click();
     await expect(page).toHaveURL('/join/#eligibility');
     await expect(page.locator('#eligibility')).toContainText('조직 초대는 재학 확인이나 저장소 쓰기 권한을 뜻하지 않습니다');

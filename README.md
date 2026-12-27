@@ -14,7 +14,9 @@
 
 ![실제 배포 기록에서 확인하는 변경 이력과 전환 점검](docs/images/changes.png)
 
-![원본 저장소별 개발 환경과 실계정 없는 검증 방법](docs/images/development.png)
+![홈페이지 개발 환경과 검증 방법](docs/images/development.png)
+
+![학교 로그인 없는 참여 방법과 기존 계정 확인 모듈 제거 안내](docs/images/login-retired.png)
 
 ![학생 도구와 최신 소식, 주요 행사를 한눈에 보는 홈](docs/images/home.png)
 
@@ -68,13 +70,13 @@ npm run dev
 
 ## 참여할 프로젝트와 자료 찾기
 
-[프로젝트](http://localhost:4321/projects/)에서 기술 스택, 첫 기여 난이도, 기여 분야와 이용 범위를 함께 선택하세요. 난이도는 추천 과제의 기준이지 가입 조건이 아닙니다. 예를 들어 Python과 테스트를 선택하면 계정 확인 모듈의 합성 응답을 점검할 수 있습니다. [기여 활동 소개](http://localhost:4321/about/#contributors)는 개인 프로필이나 순위 대신 공개된 결과물을 연결합니다.
+[프로젝트](http://localhost:4321/projects/)에서 기술 스택, 첫 기여 난이도, 기여 분야와 이용 범위를 함께 선택하세요. 난이도는 추천 과제의 기준이지 가입 조건이 아닙니다. 예를 들어 Astro와 테스트를 선택하면 홈페이지의 행사 상태를 점검하는 과제를 찾을 수 있습니다. [기여 활동 소개](http://localhost:4321/about/#contributors)는 개인 프로필이나 순위 대신 공개된 결과물을 연결합니다.
 
 [자료실의 공개 계획안](http://localhost:4321/docs/#plans)은 [조직 목차](https://github.com/inha-oss/.github#계획안-찾기)의 42개 번호 중 공개된 39개를 다룹니다. 08번의 두 원문을 나눠 총 40건입니다. A~F 분류를 고르거나 번호·제목·검토 질문으로 검색하세요. 검토용 문서는 시행 중인 규칙이 아닙니다.
 
 [함께할 사람 찾기](http://localhost:4321/join/#collaboration)에서 열린 협업 이슈를 먼저 찾아보세요. 스터디·멘토링·프로젝트 협업의 세 가지 **작성 예시**는 실제 공고가 아닙니다. 필요한 역할·기간·완료 기준을 고쳐서 `inha-oss/.github`에 직접 제출하세요. 공개된 댓글로만 소통하고 연락처는 쓰지 마세요.
 
-프로젝트 상세의 **개발 환경과 검증**은 홈페이지가 아닌 해당 저장소에서 실행할 명령입니다. 예를 들어 [시간표 생성기](http://localhost:4321/projects/timetable/#development)는 저장소에 포함된 자료로 조합을 검사합니다. 설치 전에는 연결된 원본 README를 확인하세요.
+프로젝트 상세의 **개발 환경과 검증**은 각 저장소의 최상위 폴더에서 실행할 명령입니다. [시간표 생성기](http://localhost:4321/projects/timetable/#development)는 저장소에 포함된 자료로 조합을 검사하고, [홈페이지](http://localhost:4321/projects/homepage/#development)는 정적 빌드와 브라우저 동작을 검증합니다.
 
 ## 시간표 조합기
 
@@ -164,7 +166,7 @@ LAB201-001	주제연구	1.5	가상공학과	미정	교양선택
 
 ## 기존 서비스와 함께 사용하기
 
-[전환 점검](http://localhost:4321/changes/#transition)에서 지원 종료 안내와 남은 두 프로젝트의 검토 조건을 확인하세요. 원고 검토일은 서비스 종료 예정일이 아닙니다.
+[전환 점검](http://localhost:4321/changes/#transition)에서 지원 종료 안내와 시간표 생성기의 이전 조건, 홈페이지 배포 기준을 확인하세요. 원고 검토일은 서비스 종료 예정일이 아닙니다.
 
 원본의 기록, 계정, 설정은 홈페이지로 이전되지 않습니다.
 
@@ -174,7 +176,7 @@ LAB201-001	주제연구	1.5	가상공학과	미정	교양선택
 | [안드로이드 참고본](http://localhost:4321/projects/android/) | 조합기에서 만든 시간표를 캘린더 파일로 저장 | 지원 종료. XML 가져오기와 전체 APK는 제공하지 않습니다. |
 | [인하마루 알리미](http://localhost:4321/projects/notifier/) | 카페로 바로 이동 | 지원 종료. 자동 알림은 제공하지 않으며 설치된 확장은 직접 제거하세요. |
 | [교수님께 감사 한마디](http://localhost:4321/projects/appreciation/) | 2023년 행사 취지와 접수 종료 확인 | 게시판 지원과 예약 검사를 종료했습니다. 편지나 명단은 가져오지 않습니다. |
-| [계정 확인 모듈](https://github.com/inha-oss/inha-login-fetcher) | 학교 로그인 없는 참여 안내 | SDK 설치와 검증은 원본 README를 참고하세요. 기존 설치 주소와 릴리스는 유지합니다. |
+| [계정 확인 모듈](http://localhost:4321/projects/login/) | 학교 로그인 없는 참여 안내와 기존 설치본 제거 방법 | 지원 종료. GitHub 배포본 대신 PyPI 구버전을 설치하지 마세요. |
 
 ## 미래융합대학 소식
 

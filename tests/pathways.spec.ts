@@ -8,11 +8,11 @@ test('이용 상태와 기술·과제·검색 조건의 교집합을 찾고 키�
   await page.getByLabel('기여 분야').selectOption('테스트');
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByLabel('첫 기여 난이도').selectOption('기초');
-  await expect(results).toContainText('계정 확인 모듈');
+  await expect(results).toContainText('홈페이지 개발');
   await page.getByLabel('기술 스택').selectOption('Vue');
   await expect(page.getByRole('status')).toContainText('0개');
-  await page.getByLabel('기술 스택').selectOption('Python');
-  await expect(results).toContainText('계정 확인 모듈');
+  await page.getByLabel('기술 스택').selectOption('Astro');
+  await expect(results).toContainText('홈페이지 개발');
   await page.getByRole('button', {name:'바로 사용'}).click();
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByRole('button', {name:'조건 초기화'}).press('Enter');
