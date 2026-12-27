@@ -67,7 +67,7 @@ test('실습은 오답 후 다시 선택하고 독립적으로 해설을 확인�
 });
 
 test('공개 프로젝트가 이슈 기능이 켜진 조직 양식과 맞는 실습으로 안내한다', async ({ page }) => {
-  for (const [slug, lesson] of [['timetable', 'keyboard'], ['appreciation', 'writing'], ['login', 'test']]) {
+  for (const [slug, lesson] of [['timetable', 'keyboard'], ['login', 'test']]) {
     await page.goto('/join/');
     await page.locator(`#first-step a[href="/projects/${slug}/#contribute"]`).click();
     await expect(page.locator('#contribute')).toBeInViewport();

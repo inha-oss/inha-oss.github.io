@@ -1,0 +1,17 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+const title = '교수님께 감사 한마디 게시판 지원 종료';
+const intro = '스승의 날 행사와 감사 메시지 접수는 모두 끝났습니다. 게시판 설치와 로그인 지원도 종료했습니다.';
+---
+<Site title={title} description={intro}>
+  <Heading category="PROJECT" title={title} intro={intro} />
+  <section class="wrap block reading">
+    <h2 id="development" tabindex="-1">2023년 행사 안내만 남겼습니다</h2>
+    <p>이 홈페이지는 편지와 참여자 명단을 옮기지 않았습니다. 지난 글을 조회하거나 새 메시지를 보낼 수 없습니다. 문의할 때는 공개 이슈에 편지 본문, 이름이나 학번을 적지 마세요.</p>
+    <div class="actions" id="contribute">
+      <a class="next" href="/events/teachers-day/">스승의 날 행사와 접수 종료 안내</a>
+      <a class="next" href="/support/">문의·제보</a>
+    </div>
+  </section>
+</Site>

@@ -18,6 +18,8 @@ export const directory = [
     href: `/projects/${p.slug}/#development`, fields: ['설치 검증', development[p.slug].commands] })),
   ...examples.map(e => ({ group: '문서', title: `${e.type} 제안 예시`, description: e.title,
     href: `/join/#${e.key}`, fields: ['모집 협업', e.proposal, e.help] })),
+  { group: '문서', title: '교수님께 감사 한마디 게시판 지원 종료', description: '메시지 접수 종료와 개인정보 문의 안내',
+    href: '/projects/appreciation/', fields: ['스승의 날 편지'] },
   { group: '문서', title: '인하마루 알리미 지원 종료', description: '기존 Chrome 확장 제거와 권한 정리',
     href: '/projects/notifier/', fields: ['설치 해제 삭제'] },
   { group: '문서', title: '안드로이드 시간표 변환 지원 종료', description: 'XML 가져오기 제한과 일정 파일 저장 안내',

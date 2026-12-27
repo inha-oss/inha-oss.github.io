@@ -94,6 +94,9 @@ h1 span { color: var(--primary); }
 .empty p { margin: 10px 0; }
 .empty button { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: .23em; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (min-width: 1024px) {
+  .cards:has(> article:nth-of-type(2):last-of-type) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 article { padding: 26px 26px 16px; border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; box-shadow: var(--shadow); }
 .card-head { justify-content: space-between; color: var(--primary); --tint: var(--wash); margin-bottom: 20px; }
 [data-group="live"] .card-head { color: var(--accent); --tint: var(--mint); }

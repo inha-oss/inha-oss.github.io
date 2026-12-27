@@ -92,7 +92,8 @@ test.describe("JS 끈 모바일", () => {
     await page.goto("/projects/");
     await expect(page.locator("header nav#links a")).toHaveText(menu.map(([label]) => label));
     for (const a of await page.locator("header nav#links a").all()) await expect(a).toBeVisible();
-    await expect(page.locator(".cards article h3")).toHaveText(["수강 시간표 생성기", "교수님께 감사 한마디", "계정 확인 모듈"]);
+    await expect(page.locator(".cards article h3")).toHaveText(["수강 시간표 생성기", "계정 확인 모듈"]);
+    await expect(page.getByRole('link',{name:'감사 게시판과 행사 안내'})).toHaveAttribute('href','/projects/appreciation/');
     for (const c of await page.locator(".cards article").all()) await expect(c).toBeVisible();
   });
 });
