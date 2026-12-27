@@ -13,14 +13,16 @@ const error = get('#edit-error');
 function addTime(container: HTMLElement, slot?: Slot) {
   const row = clone('#session-template');
   const kind = select('.kind', row);
-  if (slot) kind.value = slot.online ? 'online' : slot.kind;
+  if (slot?.kind === 'tbd' && slot.web !== undefined) {
+    kind.add(new Option(`셀${slot.web} · 미정`, `셀${slot.web}`, false, true));
+  } else if (slot) kind.value = slot.online ? 'online' : slot.kind;
   if (slot?.kind === 'fixed') {
     select('.day', row).selectedIndex = slot.day - 1;
     input('.start', row).valueAsNumber = slot.start;
     input('.end', row).valueAsNumber = slot.end;
   }
   function toggle() {
-    const hidden = kind.value === 'async' || kind.value === 'tbd';
+    const hidden = kind.value !== 'fixed' && kind.value !== 'online';
     get('.fixed', row).hidden = hidden;
     for (const field of row.querySelectorAll<HTMLInputElement>('.fixed input')) field.disabled = hidden;
   }
@@ -79,7 +81,7 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
     e.preventDefault();
     const name = title.value.trim();
     if (!name) return issue('과목명을 입력하세요.', title);
-    if (all.some(c => c !== original && normalize(c.name) === normalize(name))) {
+    if (all.some(c => c !== original && (!c.code || !original?.code) && normalize(c.name) === normalize(name))) {
       return issue('이미 있는 과목입니다. 기존 과목을 수정해 분반을 추가하세요.', title);
     }
     const units = creditUnits(credits.value);
@@ -94,6 +96,10 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
       const sessions: Slot[] = [];
       for (const time of row.querySelectorAll('.slot')) {
         const kind = select('.kind', time).value;
+        if (kind.startsWith('셀')) {
+          sessions.push({kind:'tbd', web:Number(kind.slice(1))});
+          continue;
+        }
         if (kind === 'async' || kind === 'tbd') {
           sessions.push({ kind });
           continue;
@@ -112,7 +118,8 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
     }
     if (!choices.some(s => s.enabled)) choices[0].enabled = true;
     editor.close();
-    save({ name, creditUnits: units, courseKey, required: input('#required').checked, sections: choices });
+    save({ name, creditUnits: units, courseKey, required: input('#required').checked, sections: choices,
+      code:original?.code, term:original?.term });
   };
   editor.showModal();
 }

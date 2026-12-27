@@ -2,11 +2,15 @@ import type { Course, Section, Session } from '../../lib/timetable/types';
 
 export type Slot = Session & { online?: boolean };
 export interface Choice extends Section { name: string; enabled: boolean; sessions: Slot[] }
-export interface Subject extends Course { name: string; sections: Choice[] }
+export interface Subject extends Course { name: string; sections: Choice[]; code?: string; term?: string }
+export function subjectName(subject: Subject) {
+  return subject.code ? `${subject.name} (${subject.code})` : subject.name;
+}
 export const days = '월화수목금토';
 export const warning = '시간 미정 · 검증 미완료';
 export function describe(slot: Slot) {
-  if (slot.kind !== 'fixed') return slot.kind === 'async' ? '비동기' : warning;
+  if (slot.kind === 'async') return '비동기';
+  if (slot.kind === 'tbd') return slot.web === undefined ? warning : `셀${slot.web} · ${warning}`;
   const range = slot.start === slot.end ? slot.start : `${slot.start}–${slot.end}`;
   return `${days[slot.day - 1]} ${range}교시${slot.online ? ' (온라인)' : ''}`;
 }
