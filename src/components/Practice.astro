@@ -1,0 +1,61 @@
+---
+import lessons from '../content/lessons.json';
+---
+<section class="wrap practice" aria-labelledby="practice">
+  <div class="section-head">
+    <h2 id="practice">첫 기여 실습</h2>
+    <p>하나만 골라도 좋아요. 답은 이 탭에서만 확인하고 저장하지 않습니다.</p>
+  </div>
+  <div class="cards">
+    {lessons.map(lesson => (
+      <article id={lesson.id} tabindex="-1" data-lesson={lesson.correct}>
+        <div class="kicker">{lesson.track} · {lesson.duration}</div>
+        <h3>{lesson.title}</h3>
+        <ol>{lesson.steps.map(step => <li>{step}</li>)}</ol>
+        <a class="next" href={lesson.href}>{lesson.label}<svg aria-hidden="true"><use href={lesson.href.startsWith('/') ? '#arrow' : '#external'}/></svg></a>
+        <fieldset>
+          <legend>{lesson.question}</legend>
+          {lesson.answers.map((answer, i) => (
+            <label><input type="radio" name={lesson.id} value={i} autocomplete="off" />{answer}</label>
+          ))}
+        </fieldset>
+        <p role="status"></p>
+        <details>
+          <summary>정답과 해설</summary>
+          <strong>{lesson.answers[lesson.correct]}</strong>
+          <p>{lesson.why}</p>
+        </details>
+      </article>
+    ))}
+  </div>
+  <a class="next" href="/join/#first-step">실습 후 첫 기여 고르기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</section>
+<script>
+  for (const lesson of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
+    const feedback = lesson.querySelector('[role="status"]')!;
+    lesson.addEventListener('change', event => {
+      if (!(event.target instanceof HTMLInputElement)) return;
+      const correct = event.target.value === lesson.dataset.lesson;
+      feedback.textContent = correct ? '정답이에요. 해설에서 이유를 확인해 보세요.' : '다시 생각해 보세요. 아래에서 해설도 볼 수 있어요.';
+    });
+  }
+</script>
+<style>
+  .practice { padding-top: 36px; }
+  .practice > a { margin-top: 14px; }
+  .kicker { letter-spacing: 0; margin-bottom: 12px; }
+  article { scroll-margin: 22px; }
+  article:target { border-color: var(--primary); }
+  ol { padding-left: 1.35rem; margin-bottom: 6px; color: var(--muted); }
+  li + li { margin-top: 6px; }
+  article > a { margin-bottom: 16px; }
+  fieldset { margin: auto 0 0; min-width: 0; padding: 0; border: none; }
+  legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+  label { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; min-height: 44px; cursor: pointer; }
+  label:hover, label:has(:checked) { background: var(--sky); }
+  input { accent-color: var(--primary); margin: 0; flex: none; width: 18px; height: 18px; }
+  [role="status"] { color: var(--accent); font-weight: 650; }
+  summary { cursor: pointer; padding-block: 10px; min-height: 44px; color: var(--primary); font-weight: 700; }
+  details { border-top: 1px solid var(--line); }
+  @media (max-width: 1023px) { .cards { grid-template-columns: 1fr; } }
+</style>
