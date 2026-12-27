@@ -1,0 +1,32 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+const title = '계정 확인 모듈 지원 종료';
+const intro = '학교 로그인용 Python 패키지와 명령줄 도구의 지원을 종료했습니다. INHA OSS 참여에 학교 로그인이나 별도 프로그램은 필요하지 않습니다.';
+---
+<Site title={title} description={intro}>
+  <Heading title={title} category="PROJECT" intro={intro} />
+  <div class="wrap block split">
+    <section class="reading">
+      <h2 id="contribute" tabindex="-1">조직에 참여하려면</h2>
+      <p>이 모듈은 학교 공식 인증이나 재학 증명 수단이 아닙니다. 홈페이지에서 학교 아이디와 비밀번호를 받지 않습니다.</p>
+      <a class="next" href="/join/#eligibility">학교 로그인 없이 참여 자격 확인하기</a>
+      <p>비밀번호나 쿠키가 노출됐다고 의심되면 학교 공식 사이트에서 비밀번호를 변경하고 기존 세션을 종료하세요. 공개 이슈에 계정 정보나 로그를 올리지 마세요.</p>
+      <a class="next" href="/support/#section-1">비공개 제보 안내</a>
+    </section>
+    <section class="reading">
+      <h2 id="development" tabindex="-1">기존 설치본 정리하기</h2>
+      <p>GitHub의 <code>main.zip</code>과 v0.4.0 배포 파일 제공을 종료합니다. 기존 설치본은 자동으로 삭제되지 않습니다. PyPI의 <code>inha-cloud</code> 0.1.2는 구버전이며 대체 설치본이 아닙니다.</p>
+      <ol>
+        <li><code>inha-login-fetcher</code> 실행과 <code>inha_cloud</code> 호출을 중단하세요. 예약 작업과 CI에 등록한 계정 정보도 제거하세요.</li>
+        <li>의존성 목록에서 패키지와 GitHub 설치 주소를 제거한 뒤 사용하던 패키지 관리자로 잠금 파일을 갱신하세요.</li>
+        <li>pip로 설치했다면 해당 가상 환경에서 아래 명령으로 설치 위치를 확인하고 제거하세요.</li>
+      </ol>
+      <pre><code>python -m pip show inha-cloud<br />python -m pip uninstall inha-cloud</code></pre>
+    </section>
+  </div>
+</Site>
+<style>
+  li { margin-block: 12px; }
+  pre { background: var(--sky); padding: 16px; border-radius: var(--control); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

@@ -28,7 +28,7 @@ const issues = 'https://github.com/inha-oss/.github/issues';
     <div class="reading">
       <h2>이용 방법과 유의사항</h2>
       {project.paragraphs.map(text => <p>{text}</p>)}
-      {project.slug === 'login' && <a class="next" href="/join/#eligibility">학교 로그인 없이 참여 자격 확인하기</a>}
+      {project.slug === 'homepage' && <a class="next" href="/changes/#releases">홈페이지 배포 기록 읽기</a>}
       {project.slug === 'timetable' && <a class="next" href="/tools/timetable/">직접 입력하는 시간표 조합기 열기</a>}
       <h2 id="contribute" tabindex="-1">첫 기여 제안</h2>
       <p>{task.text}</p>

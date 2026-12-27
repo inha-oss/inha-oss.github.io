@@ -36,13 +36,14 @@ const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', dateStyle:
       </section>
       <section aria-labelledby="transition">
         <h2 id="transition" tabindex="-1">기존 서비스 전환 점검</h2>
-        <p><strong>감사 게시판, 인하마루 알리미와 Android 참고본의 지원을 종료했습니다.</strong> 스승의 날은 행사 설명만 남겼습니다. 설치된 확장은 자동으로 삭제되지 않습니다. 홈페이지에서 카페 알림이나 시간표 XML 가져오기는 제공하지 않습니다.</p>
+        <p><strong>계정 확인 모듈, 감사 게시판, 인하마루 알리미와 Android 참고본의 지원을 종료했습니다.</strong> 기존 패키지와 확장은 자동으로 삭제되지 않습니다. 홈페이지에서 학교 로그인, 카페 알림이나 시간표 XML 가져오기는 제공하지 않습니다.</p>
         <div class="actions">
+          <a id="review-login" class="next" href="/projects/login/">계정 확인 모듈 제거 방법</a>
           <a id="review-appreciation" class="next" href="/projects/appreciation/">감사 게시판 종료 안내</a>
           <a id="review-notifier" class="next" href="/projects/notifier/">확장 제거와 권한 정리</a>
           <a id="review-android" class="next" href="/projects/android/">시간표 일정 내보내기 안내</a>
         </div>
-        <p>시간표 생성기와 계정 확인 모듈은 기존 경로를 유지합니다. 조직 안내와 이슈 양식은 .github에 남습니다.</p>
+        <p>시간표 생성기는 기존 경로를 유지합니다. 조직 안내와 이슈 양식은 .github에 남습니다.</p>
         <p>보관 전에는 마지막 지원 버전, 열린 요청 처리, 예약 작업·저장 자료 정리, 사용자 안내와 독립적인 복구 검증이 필요합니다. 아래 날짜는 원고를 다시 볼 기한이지 서비스 종료일이 아닙니다.</p>
         <a class="next" href="/docs/#plan-repository-transition">전환 계획안 읽기</a>
         <ul>
@@ -50,7 +51,7 @@ const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', dateStyle:
             const review = transitions[p.slug];
             return <li id={`review-${p.slug}`} tabindex="-1">
               <small>{review.owner} · 검토 기한 <time datetime={p.reviewOn}>{p.reviewOn}</time></small>
-              <h3>{p.title}</h3><p>{review.retained}</p><p><strong>보관 전 확인</strong> {review.gate}</p>
+              <h3>{p.title}</h3><p>{review.retained}</p><p><strong>{p.slug === 'homepage' ? '배포 전 확인' : '보관 전 확인'}</strong> {review.gate}</p>
               <a class="next" href={`/projects/${p.slug}/`}>지원 범위와 원본 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </li>;
           })}

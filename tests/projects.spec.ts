@@ -7,25 +7,26 @@ test('검색과 필터를 조합하고 키보드로 전체 목록 복구', async
   const visible = page.locator('.cards article:visible');
   const requests: string[] = [];
   page.on('request', req => requests.push(req.url()));
-  await box.fill('  확인  '.normalize('NFD'));
+  await box.fill('  홈페이지  '.normalize('NFD'));
   await expect(visible).toHaveCount(1);
-  await expect(visible).toContainText('계정 확인 모듈');
+  await expect(visible).toContainText('홈페이지 개발');
   await page.getByRole('button', { name: '바로 사용' }).click();
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByRole('button', { name: '개발·정비' }).click();
-  await expect(visible).toContainText('계정 확인 모듈');
+  await expect(visible).toContainText('홈페이지 개발');
   await box.fill('일치하지 않는 검색어');
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByRole('button', { name: '전체 프로젝트 보기' }).press('Enter');
   await expect(box).toBeFocused();
   await expect(box).toHaveValue('');
-  await expect(visible.locator('h3')).toHaveText(['수강 시간표 생성기', '계정 확인 모듈']);
+  await expect(visible.locator('h3')).toHaveText(['수강 시간표 생성기', '홈페이지 개발']);
   expect(requests).toEqual([]);
   expect(new URL(page.url()).search).toBe('');
 });
 
 test('예전 즐겨찾기는 설치나 기여를 권하지 않고 지원 종료와 대안을 안내한다', async ({page}) => {
   for (const [slug, destination, notice] of [
+    ['login','/join/#eligibility','python -m pip uninstall inha-cloud'],
     ['appreciation','/events/teachers-day/','편지와 참여자 명단을 옮기지 않았습니다'],
     ['notifier','/news/fcc-cafe/','사이트 접근 권한'],
     ['android','/tools/timetable/','기존 XML 파일을 읽지 않습니다'],

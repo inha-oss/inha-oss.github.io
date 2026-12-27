@@ -26,7 +26,9 @@ test('통합 검색은 공백·정규화·분류를 결합하고 입력을 전�
   const box = page.getByRole('searchbox');
   const visible = page.locator('#results li:visible a');
   for (const [group, query, path] of [
-    ['프로젝트', 'ＩＮＨＡ-login-fetcher', '/projects/login/'],
+    ['프로젝트', 'ＩＮＨＡ-oss.github.io', '/projects/homepage/'],
+    ['문서', 'ＩＮＨＡ-login-fetcher', '/projects/login/'],
+    ['문서', 'inha_cloud 제거', '/projects/login/'],
     ['도구', '시간표  ics', '/tools/timetable/'],
     ['소식', '미융마루 알림', '/news/fcc-cafe/'],
     ['행사', '스승의날 2023', '/events/teachers-day/'],
@@ -67,7 +69,7 @@ test('실습은 오답 후 다시 선택하고 독립적으로 해설을 확인�
 });
 
 test('공개 프로젝트가 이슈 기능이 켜진 조직 양식과 맞는 실습으로 안내한다', async ({ page }) => {
-  for (const [slug, lesson] of [['timetable', 'keyboard'], ['login', 'test']]) {
+  for (const [slug, lesson] of [['timetable', 'keyboard'], ['homepage', 'test']]) {
     await page.goto('/join/');
     await page.locator(`#first-step a[href="/projects/${slug}/#contribute"]`).click();
     await expect(page.locator('#contribute')).toBeInViewport();

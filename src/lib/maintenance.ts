@@ -6,17 +6,17 @@ export const development = {
     commands: 'npm ci\nnpm test\nnpm run generate',
     result: '저장소에 포함된 자료로 조합 검사를 통과하고 .output/public에 정적 사이트가 생기는지 보세요. 학교에 접속하는 강의 수집 명령은 필요 없습니다.',
   },
-  login: {
-    environment: 'Python 3.11.5 이상 · uv · 저장소 잠금 파일 사용',
-    commands: 'uv run --locked python -m unittest discover -s tests -v',
-    result: '합성 응답으로 성공과 거부를 구별하는지 확인하세요. 실제 계정으로 CLI를 실행할 필요가 없으며, 이 검사는 재학 여부를 판정하지 않습니다.',
+  homepage: {
+    environment: 'Node.js 24.24.0 · npm · Astro 7 · TypeScript',
+    commands: 'npm ci\nnpx playwright install chromium\nnpm run verify',
+    result: '원고와 날짜별 행사 상태, 정적 페이지의 링크와 브라우저 동작을 확인합니다. npm run preview로 빌드 결과를 열어 보세요.',
   },
 } satisfies Record<Slug, { environment: string; commands: string; result: string }>;
 
 export const transitions = {
-  login: {
-    owner: '배포 담당자', retained: '감사 게시판의 예약 설치 검사는 종료했습니다. 계정 확인 모듈의 main.zip과 기존 릴리스는 계속 제공합니다.',
-    gate: '다른 설치 사용자, ZIP 주소, 릴리스와 문서의 이전 경로를 확인해야 합니다.',
+  homepage: {
+    owner: '홈페이지 담당자', retained: '기존 즐겨찾기에서 지원 종료 안내로 이동할 수 있습니다. 이전 서비스의 계정이나 데이터는 옮기지 않습니다.',
+    gate: '프로젝트 목록과 통합 검색에서 종료 안내를 찾을 수 있는지, 원본 설치 링크가 남아 있지 않은지 확인합니다.',
   },
   timetable: {
     owner: '독립 검토자', retained: '자동 갱신 강의 목록은 기존 서비스에만 있습니다. 기존 즐겨찾기를 유지하세요.',
