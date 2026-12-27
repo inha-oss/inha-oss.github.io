@@ -140,7 +140,12 @@ nav a:hover, .github:hover, footer a:hover, article a:hover, .resources a:hover,
   header nav { flex-basis: 100%; order: 3; gap: 6px 24px; }
   .enhanced .utilities { margin: 0; }
   .enhanced #menu { margin-left: auto; }
-  .enhanced header nav { flex-direction: column; align-items: stretch; gap: 0; }
+  #menu[aria-expanded="true"] { background: var(--wash); color: var(--primary); }
+  #menu[aria-expanded="true"] path:first-child, #menu[aria-expanded="false"] path:last-child { display: none; }
+  header #links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-block: 6px; }
+  #links a { border-radius: 10px; padding: 6px 12px; background: var(--sky); }
+  #links a[aria-current] { background: var(--wash); }
+  #links a:focus-visible { outline-offset: -3px; }
   .intro, .cards, .resources { grid-template-columns: 1fr; }
   .intro { gap: 16px; padding-block: 38px 8px; }
   .hero::before { background: linear-gradient(var(--sky) 48%, transparent); }
