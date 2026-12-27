@@ -38,8 +38,16 @@ function updateLayout() {
   if (!narrow.matches && onButton) (links.querySelector<HTMLElement>('[aria-current]') ?? links.querySelector('a')!).focus();
 }
 
+const pendingMenu = document.activeElement?.classList.contains('menu-link');
+const openedEarly = narrow.matches && links.matches(':target');
 root.classList.add('enhanced');
-updateLayout();
+if (openedEarly) {
+  menu.hidden = false;
+  toggleMenu(true);
+} else {
+  updateLayout();
+}
+if (pendingMenu && narrow.matches) menu.focus();
 narrow.addEventListener('change', updateLayout);
 menu.addEventListener('click', () => toggleMenu(links.hidden));
 menu.addEventListener('keydown', event => {
