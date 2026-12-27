@@ -10,7 +10,11 @@
 
 ## 실행 화면
 
-![첫 기여와 프로젝트 탐색을 시작하는 홈 화면](docs/images/home.png)
+![학생 도구와 최신 소식, 주요 행사를 한눈에 보는 홈](docs/images/home.png)
+
+![시간표 관련 도구와 문서를 한 번에 찾는 통합 검색](docs/images/search.png)
+
+![문서·화면·코드 중 하나를 골라 답과 해설을 확인하는 배움터](docs/images/education.png)
 
 ![공지와 외부 소식을 검색하고 발행처로 좁히는 화면](docs/images/news.png)
 
@@ -42,6 +46,13 @@ npm run dev
 ```
 
 [로컬 홈](http://localhost:4321/)에서 프로젝트와 학생 도구를 찾거나 [공지](http://localhost:4321/news/)와 [행사](http://localhost:4321/events/)를 읽을 수 있습니다. 검색은 이 페이지 안에서만 동작합니다. 스크립트 없이도 전체 목록과 상세, 참여·문의 경로가 보입니다.
+
+## 찾고 배우고 기여하기
+
+- [홈](http://localhost:4321/)에서 시간표 조합기와 최신 소식을 바로 열 수 있습니다. 주요 행사는 진행 중인 행사, 다가오는 행사, 최근에 끝난 행사 순으로 하나를 소개합니다. 취소된 일정은 [행사 달력](http://localhost:4321/events/)에서 확인하세요.
+- 상단 돋보기로 [통합 검색](http://localhost:4321/search/)을 열어 `캘린더`, `첫 기여`, `스승의 날`을 찾아보세요. 공백으로 구분한 단어가 모두 있는 항목을 찾습니다. 프로젝트·도구·소식·행사·배움터·문서로 결과를 좁힐 수 있습니다. 입력은 서버에 전송하거나 주소에 남기지 않습니다. 스크립트 없이도 전체 목록을 이용할 수 있습니다.
+- [배움터](http://localhost:4321/education/#practice)에서 안내 문장 다듬기, 키보드로 행사 필터 점검하기, 한국 시각 경계 테스트 중 하나를 골라 실습하세요. 틀린 답은 다시 선택할 수 있고, 정답과 해설은 언제든 열어 볼 수 있습니다. 로그인이나 제출은 필요 없습니다.
+- [첫 기여 고르기](http://localhost:4321/join/#first-step)에서 프로젝트별 연습 과제와 관련 이슈를 확인하세요. 개선 제안과 오류 제보는 조직의 공개 이슈로 연결됩니다. 계정 정보나 원본 로그를 올리지 마세요. 민감한 문제는 [도움받기](http://localhost:4321/support/)를 먼저 읽어 주세요.
 
 ## 시간표 조합기
 
@@ -123,6 +134,18 @@ LAB201-001	주제연구	1.5	가상공학과	미정	교양선택
 
 좁은 화면에서는 메뉴 버튼에서 아래·위 방향키로 첫 링크나 마지막 링크로 이동할 수 있습니다. 열린 메뉴에서 Home·End로 양 끝으로 이동하고 Escape로 닫으면 메뉴 버튼에 초점이 돌아갑니다.
 
+## 기존 서비스와 함께 사용하기
+
+기존 저장소나 서비스의 종료 안내가 아닙니다. 원본의 기록, 계정, 설정은 홈페이지로 이전되지 않습니다.
+
+| 기존 프로젝트 | 홈페이지에서 가능한 일 | 원본이 필요한 경우 |
+| --- | --- | --- |
+| [시간표 생성기](https://inha-oss.github.io/inha-sugang-timetable-generator/) | 직접 입력·강의 파일 비교와 내보내기 | 자동 갱신 강의 목록과 학점 범위 기억. 기존 즐겨찾기 주소는 유지하세요. |
+| [안드로이드 참고본](https://github.com/inha-oss/inha-univ-official-applicaiton) | 조합기에서 만든 시간표를 캘린더 파일로 저장 | XML 변환은 별도 도구입니다. 전체 APK는 제공하지 않습니다. |
+| [인하마루 알리미](https://github.com/inha-oss/inha-fcc-notifier) | 카페로 바로 이동 | 자동 확인과 알림 설정은 확장에서만 가능합니다. 사용 중단과 권한 정리는 [프로젝트 안내](http://localhost:4321/projects/notifier/)를 참고하세요. |
+| [교수님께 감사 한마디](https://github.com/inha-oss/inha-professor-appreciation) | 2023년 행사 취지와 접수 종료 확인 | 로컬 게시판과 보존 브랜치는 별도입니다. 편지나 명단은 가져오지 않습니다. |
+| [계정 확인 모듈](https://github.com/inha-oss/inha-login-fetcher) | 학교 로그인 없는 참여 안내 | 게시판 설치 및 예약 검사는 SDK의 `main.zip`에 의존합니다. 기존 설치 주소와 릴리스는 유지하세요. |
+
 ## 미래융합대학 소식
 
 [커뮤니티 소식](http://localhost:4321/news/)에서 **미융마루 네이버 카페 열기**로 원문을 확인하세요. 회원 전용 글은 네이버에서 로그인이나 가입이 필요할 수 있습니다. 홈페이지는 카페 글을 수집하거나 알림을 보내지 않습니다. 기존 [인하마루 알리미](https://github.com/inha-oss/inha-fcc-notifier)의 설치 및 권한 설정은 브라우저에서 별도로 관리하세요.
@@ -146,6 +169,8 @@ npm run preview
 Push와 PR은 읽기 전용 검사만 실행합니다. 게시할 때는 [Website checks](https://github.com/inha-oss/inha-oss.github.io/actions/workflows/check.yml)의 **Run workflow**에서 `main`을 선택하고 게시 항목을 켭니다. 같은 실행에서 전체 검사를 통과한 `dist/`를 다시 빌드하지 않고 `github-pages` 환경으로 전달합니다. 게시 전에 `main`이 바뀌면 중단합니다.
 
 게시 후 [홈](https://inha-oss.github.io/)·프로젝트 상세·잘못된 주소의 404 응답과 [기존 시간표](https://inha-oss.github.io/inha-sugang-timetable-generator/)를 확인하세요. 시간표 경로는 이 사이트가 소유하지 않습니다. 문제가 있으면 후속 배포를 멈추고 원인 변경을 되돌리는 PR을 검토한 뒤 새 빌드로 검증합니다. [출시와 복구 기준](https://github.com/inha-oss/.github/blob/main/docs/launch-operations.md)
+
+공개 페이지를 공유하면 페이지별 제목과 설명, [대표 이미지](public/share.png)를 제공합니다. 정적 빌드는 실제 공개 페이지로 `sitemap.xml`과 `robots.txt`를 생성합니다. 404 안내와 기존 시간표 서비스는 사이트맵에서 제외합니다.
 
 ## 원고 수정
 

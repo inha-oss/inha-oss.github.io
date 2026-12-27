@@ -1,0 +1,81 @@
+---
+import { updates } from '../lib/updates';
+import { featured } from '../lib/featured';
+const events = updates.events.flatMap(post => {
+  if (post.kind !== 'event' || ('cancelled' in post && post.cancelled)) return [];
+  const date = Date.parse(`${post.date.slice(0, 10)}T00:00:00+09:00`);
+  return [{ post, archive: 'commemoratedOn' in post,
+    start: 'startAt' in post ? Date.parse(post.startAt) : date,
+    end: 'endAt' in post ? Date.parse(post.endAt) : date }];
+});
+const selected = featured(events, Date.now()).item;
+---
+<div class="wrap hub">
+  <section class="tool">
+    <p class="kicker">학생 도구</p>
+    <h2>내 시간표 만들기</h2>
+    <p>가상 과목으로 연습하거나 내 강의 파일로 분반과 학점을 비교하세요.</p>
+    <a class="next" href="/tools/timetable/">시간표 조합기 열기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a class="next more" href="/tools/">기존 생성기와 차이 보기</a>
+  </section>
+  {updates.news.length > 0 && <section>
+    <div class="top"><h2>최신 소식</h2><a href="/news/" class="next">소식 전체</a></div>
+    {updates.news.slice(0, 3).map(post => (
+      <a class="story" href={post.href}>
+        <time datetime={post.date}>{post.date.replaceAll('-', '.')}</time>
+        <strong>{post.title}</strong>
+      </a>
+    ))}
+  </section>}
+  {updates.events.length > 0 && <section>
+    <div class="top"><h2>주요 행사</h2><a href="/events/" class="next">행사 달력</a></div>
+    {events.map(event => (
+      <a class="event" href={event.post.href} data-start={event.start} data-end={event.end}
+        data-archive={event.archive ? 'yes' : undefined} hidden={event !== selected}>
+        <div><span>{event.archive ? '지난 행사' : '행사 일정'}</span><time datetime={event.post.date}>{event.post.date.slice(0, 10)}</time></div>
+        <strong>{event.post.title}</strong>
+        <p>{event.post.summary}</p>
+      </a>
+    ))}
+    {!selected && <p>현재 소개할 행사가 없어요. 변경된 일정은 달력에서 확인하세요.</p>}
+  </section>}
+</div>
+<script>
+  import { featured } from '../lib/featured';
+  const events = Array.from(document.querySelectorAll<HTMLAnchorElement>('.hub .event'), node => ({
+    node, start: Number(node.dataset.start), end: Number(node.dataset.end), archive: node.hasAttribute('data-archive'),
+  }));
+  let timer: number;
+  function refresh() {
+    clearTimeout(timer);
+    const now = Date.now();
+    const { item, next, label } = featured(events, now);
+    if (!item) return;
+    for (const event of events) event.node.hidden = item !== event;
+    item.node.querySelector('span')!.textContent = label;
+    if (Number.isFinite(next)) timer = window.setTimeout(refresh, Math.min(next - now, 2_147_483_647));
+  }
+  refresh();
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+<style>
+  .hub { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: clamp(20px, 3vw, 46px); padding-block: 38px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 1.45rem; }
+  .tool { background: var(--sky); border-radius: var(--radius); padding: 22px 24px; }
+  .tool h2 { margin: 12px 0 8px; }
+  .tool .next { margin: 8px 14px 0 0; }
+  .tool .more { color: var(--muted); font-size: .9rem; margin: 0; }
+  .top, .story { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+  .top { margin-bottom: 10px; }
+  .story, .event { text-decoration: none; color: var(--ink); }
+  .story { padding-block: 14px; min-height: 54px; justify-content: start; }
+  .story + .story { border-top: 1px solid var(--line); }
+  .story:hover strong, .event:hover strong { color: var(--primary); text-decoration: underline; }
+  time { font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+  .event { display: block; padding-block: 10px; }
+  .event span { background: var(--lilac); color: var(--violet); padding: 5px 12px; margin-right: 12px; border-radius: 22px; font-size: .85rem; font-weight: 750; }
+  .event strong { display: block; margin-block: 18px 8px; font-size: 1.2rem; line-height: 1.4; }
+  @media (max-width: 940px) { .hub { grid-template-columns: 1fr 1fr; } .tool { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .hub { grid-template-columns: 1fr; padding-block: 24px; } .story { flex-direction: column; align-items: start; gap: 4px; padding-block: 10px; } }
+</style>

@@ -22,6 +22,7 @@ function collect(dir) {
 }
 collect('dist');
 const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'tools/timetable', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
+required.push('search/index.html', 'favicon.ico', 'share.png', 'sitemap.xml', 'robots.txt');
 for (const key of Object.keys(reviews)) required.push(`${key}/index.html`, `${key.split('/')[0]}/index.html`);
 for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
 const home = new Set(['index.html']);
@@ -29,8 +30,20 @@ const html = new Map();
 for (const path of files) {
   if (path.endsWith('.html')) html.set(path, readFileSync(new URL(path, root), 'utf8'));
 }
+const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
+const listed = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]));
 for (const [path, text] of html) {
   const base = new URL(path, 'https://inha-oss.github.io/');
+  if (path === '404.html') {
+    if (!text.includes('content="noindex, follow"') || text.includes('rel="canonical"')) throw new Error('404 색인 설정 오류');
+  } else {
+    const url = new URL('./', base).href;
+    if (!listed.delete(url) || !text.includes(`rel="canonical" href="${url}"`) ||
+        !text.includes(`property="og:url" content="${url}"`) ||
+        !text.includes(`property="og:image" content="${base.origin}/share.png"`)) {
+      throw new Error(`사이트맵 또는 공유 주소 불일치: ${path}`);
+    }
+  }
   for (const [, attr, value] of text.matchAll(/\s(href|src)="([^"]+)"/g)) {
     const url = new URL(value, base);
     if (url.origin !== base.origin || /^\/inha-sugang-timetable-generator\//.test(url.pathname)) {
@@ -47,6 +60,7 @@ for (const [path, text] of html) {
     if (path === 'index.html' && !html.has(target)) home.add(target);
   }
 }
+if (listed.size) throw new Error(`미게시 주소가 사이트맵에 있습니다: ${[...listed].join(', ')}`);
 let total = 0, js = 0;
 for (const path of home) {
   const size = gzipSync(readFileSync(new URL(path, root))).length;
