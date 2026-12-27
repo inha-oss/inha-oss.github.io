@@ -69,6 +69,15 @@ function many(key: string, count: number, slot: (n: number) => Session) {
   return course(key,...Array.from({length:count},(_,i) => section(key+i,slot(i))));
 }
 describe('탐색 한도 순서', () => {
+  it('최소 학점에 못 미치는 분기를 잘라 뒤쪽 유효 분반까지 탐색한다', () => {
+    const low = { ...section('zero',asyncTime),creditUnits:0 };
+    const enough = { ...section('half',asyncTime),creditUnits:3 };
+    const extras = Array.from({length:20},(_,i) => ({
+      ...course(`c${i}`,section(`s${i}`,asyncTime)),required:false,creditUnits:1,
+    }));
+    const input = {...job(course('a',low,enough),...extras),minUnits:23,maxUnits:23};
+    expect(solve(input)).toMatchObject({type:'complete',combinations:[{sectionKeys:['half',...extras.map(c=>c.sections[0].sectionKey)]}]});
+  });
   it.each([4999,5000,5001])('%i개 유효 후보', n => {
     const result = solve(job(many('a',n,()=>asyncTime)));
     expect(result.type).toBe(n > 5000 ? 'limited' : 'complete');

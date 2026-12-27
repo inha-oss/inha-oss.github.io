@@ -1,4 +1,10 @@
 {
+  "news/fcc-cafe": {
+    "publisher": "INHA OSS",
+    "url": "https://cafe.naver.com/inhafcc",
+    "sourceLabel": "미융마루 네이버 카페 열기",
+    "available": true
+  },
   "news/site-launch": {
     "publisher": "INHA OSS",
     "url": null,

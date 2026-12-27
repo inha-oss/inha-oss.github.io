@@ -16,6 +16,7 @@ const { project } = Astro.props;
     <div class="reading">
       <h2>이용 방법과 유의사항</h2>
       {project.paragraphs.map(text => <p>{text}</p>)}
+      {project.slug === 'notifier' && <a class="next" href="/news/fcc-cafe/">설치 없이 카페 소식 확인하기</a>}
       <h2>사용 조건과 기여</h2>
       <p>{project.license ? `저장소 표시 라이선스: ${project.license}. 파일별 권리와 출처도 확인하세요.` : '일괄 적용할 라이선스가 확인되지 않았습니다. 재사용 전에 원 저작자의 허락과 파일별 조건을 확인하세요.'}</p>
       <p>담당: 프로젝트 유지관리자. 저장소에서 기존 이슈와 실행 안내를 확인한 후 작은 변경부터 제안하세요. 민감한 자료는 공개 글에 올리지 마세요.</p>

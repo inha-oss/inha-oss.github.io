@@ -65,6 +65,22 @@ Astro.csp?.insertDirective('worker-src blob:');
           </select>
         </div>
         <p role="status" id="status"></p><p id="conflict" hidden></p>
+        <p id="favorite-status" role="status" class="hint"></p>
+        <details id="favorites" hidden>
+          <summary>즐겨찾기 <span id="saved-count">0</span>개</summary>
+          <p class="hint">저장 당시의 조합입니다. 현재 조건과 다를 수 있습니다. 이 탭에만 최대 12개를 보관하며 초기화·백업 교체·새로고침 시 지워집니다.</p>
+          <label>보관한 조합<select id="saved-picker"></select></label>
+          <div class="commands">
+            <button id="compare-saved">기준으로 비교</button>
+            <button id="remove-saved">보관함에서 삭제</button>
+          </div>
+          <section id="saved">
+            <h3>저장한 시간표</h3>
+            <p id="saved-summary"></p>
+            <div id="saved-grid" class="week-grid"></div>
+            <ul id="saved-details"></ul>
+          </section>
+        </details>
         <div id="initial" class="placeholder">
           <svg aria-hidden="true" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="34" rx="6"/><path d="M5 18h38M15 5v7M33 5v7M14 26h5M24 26h10M14 34h10"/></svg>
           <h3>나에게 맞는 시간표 찾기</h3><p>같은 과목의 분반은 하나만 고릅니다.<br/>필수 표시를 끄면 빼고도 계산해요.</p>
@@ -76,26 +92,32 @@ Astro.csp?.insertDirective('worker-src blob:');
           <p class="hint" id="position" aria-live="polite"></p>
           <p id="verification" hidden>시간 미정 · 검증 미완료</p>
           <div class="line compare-controls">
+            <button id="favorite" aria-pressed="false">즐겨찾기 추가</button>
             <button id="pin" aria-pressed="false">현재 조합 고정</button>
             <button id="print">시간표 인쇄</button>
           </div>
           <div id="difference" aria-live="polite" hidden></div>
+          <div id="day-switch" role="group" aria-label="현재 조합 요일별 보기">
+            <button id="week-view" aria-pressed="true">주간</button>
+            {Array.from('월화수목금토', day => <button aria-label={`${day}요일`} aria-pressed="false">{day}</button>)}
+          </div>
+          <section id="agenda" aria-live="polite" aria-label="현재 조합 일과" hidden></section>
           <div class="schedules">
             <section id="baseline" hidden>
               <h3>기준 조합</h3>
               <p id="baseline-summary"></p>
-              <div id="baseline-grid"></div>
+              <div id="baseline-grid" class="week-grid"></div>
               <ul id="baseline-details"></ul>
             </section>
             <section id="current">
               <h3>현재 조합</h3>
               <p id="current-summary"></p>
-              <div id="grid"></div>
+              <div id="grid" class="week-grid"></div>
               <ul id="details"></ul>
             </section>
           </div>
           <p class="hint">표는 월~토 1~10교시입니다. 다른 교시와 비동기 수업도 목록에 포함됩니다.</p>
-          <p class="hint screen-only">조합을 고정하면 다른 조합과 비교할 수 있습니다. 조건을 바꾸면 고정이 해제됩니다. 파일에는 현재 조합만 담깁니다.</p>
+          <p class="hint screen-only">주간 보기에서 두 조합을 비교하세요. 조건을 바꾸면 고정은 해제되지만 즐겨찾기는 유지됩니다. 파일에는 현재 조합의 일주일 전체가 담깁니다.</p>
           <div class="commands"><button id="copy">시간표 복사</button><a class="download" id="file" download="timetable.txt">텍스트 저장</a></div>
           <div class="commands"><button id="save-image">PNG 저장</button><button id="calendar">캘린더 파일 만들기</button></div>
           <p class="hint" role="status" id="image-status"></p>
@@ -110,7 +132,7 @@ Astro.csp?.insertDirective('worker-src blob:');
     <dialog id="restore-dialog" aria-labelledby="restore-title">
       <h2 id="restore-title">백업으로 교체할까요?</h2>
       <p id="restore-summary"></p>
-      <p class="hint">현재 과목·강의 목록·조건·결과는 사라집니다. 백업에는 전체 강의 목록이 없으며 복원한 뒤 다시 계산해야 합니다.</p>
+      <p class="hint">현재 과목·강의 목록·조건·결과·즐겨찾기는 사라집니다. 백업에는 전체 강의 목록과 즐겨찾기가 없으며 복원한 뒤 다시 계산해야 합니다.</p>
       <div class="commands">
         <button id="restore-cancel" autofocus>취소</button>
         <button id="restore-apply" class="fill">백업으로 교체</button>

@@ -16,13 +16,18 @@ export function setupBackup(read: () => Plan, replace: (plan: Plan) => void) {
   const summary = get('#restore-summary');
   const apply = button('#restore-apply');
   let version = 0;
+  function clearPreview() {
+    summary.textContent = '';
+    apply.onclick = null;
+  }
   function clear() {
     version++;
     file.value = '';
-    status.textContent = summary.textContent = '';
-    apply.onclick = null;
+    status.textContent = '';
+    clearPreview();
   }
-  dialog.onclose = () => { if (!dialog.open) clear(); };
+  // A queued close event from the previous preview must not cancel the next file read.
+  dialog.onclose = () => { if (!dialog.open) clearPreview(); };
   button('#restore-cancel').onclick = () => dialog.close();
   button('#save-plan').onclick = () => {
     clear();

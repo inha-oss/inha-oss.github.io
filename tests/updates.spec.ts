@@ -50,6 +50,19 @@ test('열린 탭에서 행사 단계가 시각에 맞춰 바뀐다', async ({ pa
 test.describe('JavaScript 없이', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('확장 설치 없이 소식 목록과 안내에서 같은 외부 카페로 이동하며 미리 요청하지 않는다',async ({page})=>{
+    const external: string[] = [];
+    page.on('request',req=>{if (new URL(req.url()).hostname.endsWith('naver.com')) external.push(req.url());});
+    await page.goto('/news/');
+    const link = page.getByRole('link',{name:'미융마루 네이버 카페 열기'});
+    await expect(link).toHaveAttribute('href','https://cafe.naver.com/inhafcc');
+    await page.goto('/projects/notifier/');
+    await page.getByRole('link',{name:'설치 없이 카페 소식 확인하기'}).click();
+    await expect(page.locator('main')).toContainText('네이버 로그인이나 카페 가입');
+    await expect(link).toHaveAttribute('href','https://cafe.naver.com/inhafcc');
+    expect(external).toEqual([]);
+  });
+
   test('행사 목록에서 상세로 들어가 일정과 출처를 읽는다', async ({ page }) => {
     await page.goto('/events/');
 

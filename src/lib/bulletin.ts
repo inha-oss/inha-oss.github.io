@@ -1,6 +1,6 @@
 import { parseManuscript } from './manuscript';
 
-interface Review { publisher: string; url: string | null; available: boolean }
+interface Review { publisher: string; url: string | null; available: boolean; sourceLabel?: string }
 export type Section = 'news' | 'events';
 
 function entry(section: string, filename: string, markdown: string, today: string, review: Review) {
@@ -14,6 +14,7 @@ function entry(section: string, filename: string, markdown: string, today: strin
   return {
     ...raw, publisher: review.publisher, available: review.available,
     source: review.available ? raw.source : undefined,
+    sourceLabel: review.sourceLabel ?? `${review.publisher} 원문 보기`,
     date: raw.kind === 'news' ? raw.publishedOn : raw.startAt,
     href: `/${section}/${raw.slug}/`, expired: today > raw.reviewOn,
   };

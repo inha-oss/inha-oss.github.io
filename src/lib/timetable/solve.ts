@@ -16,6 +16,17 @@ export function solve(job: Job): Result {
   const maxUnits = job.maxUnits;
   const minUnits = job.minUnits;
 
+  // Even choosing every remaining course at its highest credit cannot rescue some branches.
+  const remaining = minUnits > 0 ? new Float64Array(n + 1) : null;
+  if (remaining) {
+    for (let i = n - 1; i >= 0; i--) {
+      const course = courses[i];
+      let most = 0;
+      for (const section of course.sections) most = Math.max(most, section.creditUnits ?? course.creditUnits);
+      remaining[i] = remaining[i + 1] + most;
+    }
+  }
+
   // 과목별 선택한 분반 번호, -1은 선택하지 않음
   const chosen = new Int32Array(n).fill(-1);
   const combinations: Combination[] = [];
@@ -76,6 +87,7 @@ export function solve(job: Job): Result {
       acceptLeaf(total, count);
       return;
     }
+    if (remaining && total + remaining[depth] < minUnits) return;
     const sections = courses[depth].sections;
     const defaultUnits = courses[depth].creditUnits;
     // 다음 분기가 실제로 존재할 때만 예산 소진으로 판정한다.

@@ -14,8 +14,9 @@ describe('학기별 목록', () => {
     const {courses} = parse({...row,name_pf:'예시이름',bigo:'예시비고',place:'예시건물'},
       {...row,deptName:'소프트웨어학과'}, {...row,sno:'LAB101-02'});
     expect(courses).toEqual([{
-      code:'LAB101', name:'자료 구조', creditUnits:6, departments:['가상 컴퓨터공학과','소프트웨어학과'],
-      sections:['01','02'].map(name => ({name,sessions:[{kind:'fixed',day:1,start:1,end:2},{kind:'fixed',day:6,start:3,end:3}]})),
+      code:'LAB101', name:'자료 구조', creditUnits:6,
+      sections:['01','02'].map(name => ({name,sessions:[{kind:'fixed',day:1,start:1,end:2},{kind:'fixed',day:6,start:3,end:3}],
+        listings:(name==='01' ? ['가상 컴퓨터공학과','소프트웨어학과'] : ['가상 컴퓨터공학과']).map(d=>({departments:[d],categories:[]}))})),
     }]);
   });
   it.each([{credit:'0.25'},{credit:'4'}, {time:'화3'}, {time:'월1,2'}, {time:'월0'}, {time:'셀'},
@@ -35,7 +36,7 @@ describe('학기별 목록', () => {
   });
   it('TSV 학점·교시와 학과 공란을 구분하고 잘못된 열을 거절한다',()=>{
     const tsv = { name:'demo.tsv',text:'학수번호\t과목명\t학점\t학과\t교시\r\nLAB-1\t예시\t1.5\t\t비동기,미정\r\n' };
-    expect(parseCatalog([tsv],meta,meta.date).courses[0]).toMatchObject({creditUnits:3,departments:[],sections:[{sessions:[{kind:'async'},{kind:'tbd'}]}]});
+    expect(parseCatalog([tsv],meta,meta.date).courses[0]).toMatchObject({creditUnits:3,sections:[{listings:[{departments:[],categories:[]}],sessions:[{kind:'async'},{kind:'tbd'}]}]});
     expect(()=>parseCatalog([{...tsv,text:tsv.text+'한 열'}],meta,meta.date)).toThrow(/열 수/);
   });
   it('같은 웹 코드는 충돌하고 다른 코드의 미정 경고는 유지한다',()=>{
@@ -50,15 +51,31 @@ describe('학기별 목록', () => {
 });
 
 describe('강의 검색',()=>{
+  it('다른 학과용 이수 구분이나 다른 분반의 학과로 일치시키지 않는다',()=>{
+    const {courses} = parse({...row,category:'전공필수 · 설계'}, {...row,deptName:'기계공학과',category:'교양'},
+      {...row,sno:'LAB101-02',deptName:'기계공학과',category:'전공선택'});
+    const find = createSearch(courses);
+    expect(find('','기계','전공필수')).toEqual([]);
+    expect(find('lab101-02','컴퓨터','')).toEqual([]);
+    expect(find('ㅈㄹ','컴퓨터','설계')[0].sections.map(s=>s.name)).toEqual(['01']);
+    expect(find('','기계','전공선택')[0].sections.map(s=>s.name)).toEqual(['02']);
+    expect(find('','','')[0].sections.map(s=>s.name)).toEqual(['01','02']);
+  });
+  it('TSV 마지막 열이 비어도 구분 없는 분반을 유지한다',()=>{
+    const text='학수번호\t과목명\t학점\t학과\t교시\t이수구분\nABC-1\t예시\t1.5\t\t토1\t교양\nABC-2\t예시\t1.5\t\t토2\t\n';
+    const find=createSearch(parseCatalog([{name:'a.tsv',text}],meta,meta.date).courses);
+    expect(find('','','교양')[0].sections.map(s=>s.name)).toEqual(['1']);
+    expect(find('','')[0].sections).toHaveLength(2);
+  });
   const {courses}=parse(row,{...row,sno:'LAB101-02'}, {...row,sno:'OTH-01',subject:'자료 분석',deptName:'디자인학과'});
   const search=createSearch(courses);
   it.each(['자료구조','자료 구조'.normalize('NFD'),'ㅈㄹ ㄱㅈ','ᄌᄅᄀᄌ','lab101','Lab101-02','ＬＡＢ１０１'])('%s 검색',query=>{
-    expect(search(query,'').map(c=>c.code)).toEqual(['LAB101']);
+    expect(search(query,'').map(c=>c.course.code)).toEqual(['LAB101']);
   });
   it('학과 조건을 함께 적용하고 초기화로 입력 순서를 복원한다',()=>{
-    expect(search('ㅈㄹ','가상컴퓨터').map(c=>c.code)).toEqual(['LAB101']);
+    expect(search('ㅈㄹ','가상컴퓨터').map(c=>c.course.code)).toEqual(['LAB101']);
     expect(search('구조','디자인')).toEqual([]);
-    expect(search('','디자인').map(c=>c.code)).toEqual(['OTH']);
-    expect(search('','').map(c=>c.code)).toEqual(['LAB101','OTH']);
+    expect(search('','디자인').map(c=>c.course.code)).toEqual(['OTH']);
+    expect(search('','').map(c=>c.course.code)).toEqual(['LAB101','OTH']);
   });
 });

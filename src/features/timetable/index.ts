@@ -6,6 +6,7 @@ import { creditRange, examples, forWorker, normalize, describe, subjectName, typ
 import { setupCatalog } from './catalog';
 import { button, get, input, node, select } from './dom';
 import { clearResults, present } from './results';
+import { resetFavorites } from './views';
 import { exclude, setupBlocks } from './blocks';
 import { setupBackup } from './transfer';
 
@@ -17,13 +18,13 @@ const add = button('#add'), sample = button('#examples');
 const generate = button('#generate'), cancel = button('#cancel');
 let subjects: Subject[] = [];
 let serial = 0;
-const catalog = setupCatalog(() => subjects, (course, section, term) => {
+const catalog = setupCatalog(() => subjects, (course, selected, term) => {
   discard();
   const courseKey = String(++serial);
   subjects.push({
     courseKey, term, code: course.code, name: course.name, creditUnits: course.creditUnits, required:true,
-    sections:course.sections.map((s,i) => ({
-      ...s, sectionKey:`${courseKey}-${i}`, enabled:!section || section === s.name,
+    sections:course.sections.map(({name,creditUnits,sessions},i) => ({
+      name, creditUnits, sessions, sectionKey:`${courseKey}-${i}`, enabled:selected.has(name),
     })),
   });
   find.value = '';
@@ -125,7 +126,7 @@ const clearBackup = setupBackup(() => ({
   select('#order').value = plan.order;
   get('#sample-note').hidden = !plan.sample;
   render();
-  get('#status').textContent = '백업을 복원했습니다. 과목과 조건을 확인하고 시간표를 다시 생성하세요.';
+  get('#status').textContent = '백업으로 교체하고 즐겨찾기를 비웠습니다. 과목과 조건을 확인하고 시간표를 다시 생성하세요.';
 });
 function reset() {
   discard();
@@ -133,6 +134,7 @@ function reset() {
   serial = 0;
   catalog.reset();
   clearBackup();
+  resetFavorites();
   blocks.set([]);
   min.value = '0';
   max.value = '21';
