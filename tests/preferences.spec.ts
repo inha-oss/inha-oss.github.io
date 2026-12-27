@@ -42,6 +42,79 @@ test('온라인 포함 교시와 요일 제외·충돌·해제 후 추천 순서
   await expect(page.locator('#status')).toContainText('조합 9개');
 });
 
+test('즐겨찾기는 정렬·조건 변경 후에도 원래 시간표와 비교할 수 있고 초기화 시 삭제된다',async ({page})=>{
+  await page.locator('#generate').click();
+  await expect(page.locator('#details')).toContainText('자료구조');
+  const first = await page.locator('#details').textContent();
+  await page.locator('#favorite').click();
+  await page.locator('#next').click();
+  await page.locator('#favorite').click();
+  await page.locator('#order').selectOption('days');
+  await expect(page.locator('#saved-count')).toHaveText('2');
+  await page.locator('#max').fill('6');
+  await page.locator('#favorites summary').click();
+  await expect(page.locator('#compare-saved')).toBeDisabled();
+  await page.locator('#saved-picker').selectOption('0');
+  await expect(page.locator('#saved-details')).toHaveText(first!);
+  await page.locator('#generate').click();
+  await page.locator('#compare-saved').click();
+  await expect(page.locator('#baseline-details')).toHaveText(first!);
+  await expect(page.locator('#current-summary')).toContainText('6학점');
+  await expect(page.locator('#difference')).toContainText('-6학점');
+  await page.locator('#favorites summary').click();
+  await page.locator('#remove-saved').click();
+  await expect(page.locator('#saved-count')).toHaveText('1');
+  await page.locator('#reset').click();
+  await expect(page.locator('#saved-picker')).toBeEmpty();
+  await expect(page.locator('#saved-details')).toBeEmpty();
+  await expect(page.locator('#favorites')).toBeHidden();
+});
+
+test('모바일에서 키보드로 요일을 골라 고정·온라인·요일 없는 수업과 공강을 구분한다',async ({page})=>{
+  await page.setViewportSize({width:320,height:760});
+  await page.locator('#generate').click();
+  await page.getByRole('button',{name:'목요일'}).press('Enter');
+  await expect(page.getByRole('button',{name:'목요일'})).toHaveAttribute('aria-pressed','true');
+  const agenda = page.locator('#agenda');
+  await expect(agenda).toContainText('목 2–3교시 (온라인)');
+  await expect(agenda).toContainText('비동기');
+  await page.getByRole('button',{name:'토요일'}).press('Space');
+  await expect(agenda).toContainText('토요일 · 고정 수업 0개');
+  await page.locator('#next').click();
+  await expect(agenda).toContainText('시간 미정');
+  await page.locator('#choices').selectOption('3');
+  await expect(agenda).toContainText('토 3–5교시');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await page.emulateMedia({media:'print'});
+  await expect(agenda).toBeHidden();
+  await expect(page.locator('#grid')).toBeVisible();
+  await page.emulateMedia({media:'screen'});
+  await page.locator('#week-view').click();
+  await expect(page.getByRole('columnheader',{name:'토'})).toBeVisible();
+  await expect(page.getByRole('rowheader',{name:'10'})).toBeVisible();
+});
+
+test('즐겨찾기 한도에서는 기존 12개를 보존하고 파일 복원 확정 시에만 비운다',async ({page})=>{
+  await page.locator('#generate').click();
+  for (let i=0;i<13;i++) {
+    await page.locator('#choices').selectOption(String(i));
+    await page.locator('#favorite').click();
+  }
+  await expect(page.locator('#favorite-status')).toContainText('최대 12개');
+  await expect(page.locator('#saved-picker option')).toHaveCount(12);
+  const buffer = await download(page,'#save-plan');
+  const load = (data:Buffer)=>page.locator('#backup-file').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:data});
+  await load(Buffer.from('null'));
+  await expect(page.locator('#backup-status')).toContainText('올바르지 않습니다');
+  await load(buffer);
+  await page.locator('#restore-cancel').click();
+  await expect(page.locator('#saved-picker option')).toHaveCount(12);
+  await load(buffer);
+  await page.locator('#restore-apply').click();
+  await expect(page.locator('#saved-picker option')).toHaveCount(0);
+  await expect(page.locator('#status')).toContainText('즐겨찾기를 비웠습니다');
+});
+
 test('기기 안에서 PNG와 JSON을 저장하고 취소·실패 시 기존 입력을 유지한다',async ({page})=>{
   await page.setViewportSize({width:375,height:812});
   const requests:string[] = [];

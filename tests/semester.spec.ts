@@ -19,6 +19,28 @@ test.beforeEach(async ({page})=>{
   await page.locator('#catalog summary').click();
 });
 
+test('이수 구분과 학과가 일치하는 분반만 기본 선택하고 백업에서 학과·이수 정보는 뺀다',async ({page})=>{
+  await load(page,[{...course,category:'전공필수'}, {...course,deptName:'미술학과',category:'교양선택'},
+    {...data[1],category:'전공선택'}, {...course,sno:'LAB101-003',category:'전공선택',time:'수3'}]);
+  await page.locator('#department').fill('테스트');
+  await page.locator('#category').selectOption('교양선택');
+  await expect(page.locator('#offerings li')).toHaveCount(0);
+  await page.locator('#category').selectOption('전공선택');
+  const sections = page.locator('#offerings option');
+  await expect(sections).toHaveCount(3);
+  await expect(page.locator('#offerings')).not.toContainText('001분반');
+  await page.locator('#offerings button').click();
+  await page.locator('#generate').click();
+  await expect(page.locator('#status')).toContainText('조합 2개');
+  await page.locator('#clear-query').click();
+  await expect(page.locator('#category')).toHaveValue('');
+  await expect(sections).toHaveCount(4);
+  await expect(page.locator('#courses').getByRole('checkbox',{name:/001분반/})).not.toBeChecked();
+  await expect(page.locator('#status')).toContainText('조합 2개');
+  const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#save-plan').click()]);
+  expect(await readFile(await download.path(),'utf8')).not.toMatch(/listings|미술학과|전공필수|전공선택/);
+});
+
 test('분반별 학점으로 계산하고 고정 조합이 아닌 현재 조합만 한국 시각으로 저장한다',async ({page})=>{
   const requests:string[] = [];
   page.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });

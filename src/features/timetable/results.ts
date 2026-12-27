@@ -1,5 +1,6 @@
 import type { Result, Combination } from '../../lib/timetable/types';
-import { days, describe, warning, type Choice, type Subject } from './model';
+import { describe, warning, type Subject } from './model';
+import { clearDay, sameEntry, setCurrent, showDay, showGrid, summary, type Selected, type Snapshot } from './views';
 import { button, get, node, select } from './dom';
 import { clearCalendar, openCalendar } from './calendar';
 import { comparePreference, metrics, type FixedSlot } from './ranking';
@@ -18,7 +19,6 @@ const baseline = get('#baseline');
 const difference = get('#difference');
 const image = button('#save-image');
 const preference = get('#preference');
-interface Selected { label: string; section: Choice; subject: Subject; ordinal: number; credits: number }
 
 function clearExport() {
   clearCalendar();
@@ -46,6 +46,8 @@ button('#copy').onclick = async () => {
 };
 export function clearResults(message: string) {
   clearExport();
+  clearDay();
+  setCurrent();
   preference.hidden = order.hidden = get('#results').hidden = get('#conflict').hidden = true;
   get('#initial').hidden = false;
   get('#status').textContent = message;
@@ -59,48 +61,12 @@ export function clearResults(message: string) {
   order.onchange = range.onchange = choices.onchange = button('#prev').onclick = button('#next').onclick = null;
 }
 
-function showGrid(items: Selected[], pinned = false) {
-  const table = node('table');
-  table.setAttribute('aria-label', `${pinned ? '기준' : '현재'} 시간표 1~10교시`);
-  const head = table.createTHead().insertRow();
-  for (const day of ['교시', ...days]) head.append(node('th', day));
-  const body = table.createTBody();
-  for (let i = 1; i <= 10; i++) {
-    const row = body.insertRow();
-    row.append(node('th', String(i)));
-    for (let d = 0; d < 6; d++) row.insertCell();
-  }
-  const details = get(pinned ? '#baseline-details' : '#details');
-  details.replaceChildren();
-  for (const { section, credits, label, ordinal } of items) {
-    const color = ordinal % 4;
-    const line = node('li');
-    const key = node('b', String(ordinal + 1));
-    key.className = `tone-${color}`;
-    const description = node('div');
-    description.append(node('strong', `${label} · ${credits}학점`), node('p', section.sessions.map(describe).join(' / ')));
-    line.append(key, description);
-    details.append(line);
-    for (const slot of section.sessions) {
-      if (slot.kind !== 'fixed') continue;
-      for (let p = slot.start; p <= Math.min(slot.end, 10); p++) {
-        const cell = body.rows[p - 1].cells[slot.day];
-        cell.className = `tone-${color}`;
-        cell.setAttribute('aria-label', label);
-        cell.title = label;
-        cell.textContent = String(ordinal + 1);
-      }
-    }
-  }
-  get(pinned ? '#baseline-grid' : '#grid').replaceChildren(table);
-}
-
 export function present(result: Result, subjects: Subject[]) {
   const index = new Map<string, Selected>();
   subjects.forEach((subject, i) => subject.sections.forEach(section => {
     const label = subject.code ? `${subject.name} ${subject.code}-${section.name}` : `${subject.name} ${section.name}분반`;
     const credits = (section.creditUnits ?? subject.creditUnits) / 2;
-    index.set(section.sectionKey, { subject, section, ordinal: i, label, credits });
+    index.set(section.sectionKey, { term:subject.term, section, ordinal:i, label, credits });
   }));
   const { combinations, conflict } = result;
   const limitation = result.type === 'limited' ? (result.reason === 'attempts' ? '100만 회 탐색 한도' : '5,000개 표시 한도') : '';
@@ -129,34 +95,38 @@ export function present(result: Result, subjects: Subject[]) {
     return { combo, original, credits, unknown:!!combo.unverifiedKeys.length, ...metrics(fixed) };
   }
   const rows = combinations.map(summarize);
-  type Row = typeof rows[number];
-  let pinned: Row | undefined;
+  let pinned: Snapshot | undefined;
+  let current: Snapshot;
   pin.hidden = rows.length < 2;
   pin.textContent = '현재 조합 고정';
-  const itemsFor = (row: Row) => row.combo.sectionKeys.map(key => index.get(key)!);
-  function summary(row: Row) {
-    const unknown = row.combo.unverifiedKeys.length ? ` · ${warning}` : '';
-    const term = row.combo.sectionKeys.map(key => index.get(key)!.subject.term).find(Boolean);
-    return `${term ? term + ' · ' : ''}${row.credits}학점 · 고정 ${row.days}일 · ${row.periods}교시${unknown}`;
-  }
-  function indicators(row: Row) {
-    return [summary(row), `등교 ${row.campus}일 · 공강 ${row.gaps}교시 · 최장 연강 ${row.streak}교시`].join('\n');
-  }
-  function compare(current: Row) {
-    baseline.hidden = !pinned || current === pinned;
+  function compare() {
+    baseline.hidden = true;
     difference.hidden = !pinned;
     if (!pinned) return;
-    if (current === pinned) {
+    const reference = pinned;
+    const added = current.items.filter(a => !reference.items.some(b => sameEntry(a,b)));
+    const removed = reference.items.filter(a => !current.items.some(b => sameEntry(a,b)));
+    if (!added.length && !removed.length) {
       difference.textContent = '기준과 같은 조합입니다. 다른 조합을 선택해 비교하세요.';
       return;
     }
     const delta = (value: number) => value > 0 ? `+${value}` : String(value);
-    const changes = current.combo.sectionKeys.filter(key => !pinned!.combo.sectionKeys.includes(key));
-    const removed = pinned.combo.sectionKeys.filter(key => !current.combo.sectionKeys.includes(key));
-    const labels = (keys: string[]) => keys.map(key => index.get(key)!.label).join(', ');
+    baseline.hidden = false;
+    const labels = (items: Selected[]) => items.map(item => item.label).join(', ');
     difference.replaceChildren(node('strong', `기준 대비 ${delta(current.credits - pinned.credits)}학점 · 고정 수업일 ${delta(current.days - pinned.days)}일 · ${delta(current.periods - pinned.periods)}교시`));
-    if (changes.length) difference.append(node('p', `추가: ${labels(changes)}`));
+    if (added.length) difference.append(node('p', `추가: ${labels(added)}`));
     if (removed.length) difference.append(node('p', `제외: ${labels(removed)}`));
+  }
+  function setPin(value?: Snapshot) {
+    pinned = value;
+    pin.hidden = !pinned && rows.length < 2;
+    pin.setAttribute('aria-pressed', String(!!pinned));
+    pin.textContent = pinned ? '고정 해제' : '현재 조합 고정';
+    if (pinned) {
+      get('#baseline-summary').textContent = pinned.summary;
+      showGrid(pinned.items,'baseline');
+    }
+    compare();
   }
   get('#page-range').hidden = rows.length <= pageSize;
   for (let start = 0; start < rows.length; start += pageSize) {
@@ -177,14 +147,22 @@ export function present(result: Result, subjects: Subject[]) {
     button('#next').disabled = n === rows.length - 1;
     range.value = String(first);
     get('#position').textContent = `${number(rows.length)}개 중 ${n + 1}번`;
-    const { combo, credits } = rows[n];
+    const { combo, credits, days, periods, campus, gaps, streak } = rows[n];
     get('#verification').hidden = !combo.unverifiedKeys.length;
-    const items = itemsFor(rows[n]);
-    get('#current-summary').textContent = indicators(rows[n]);
-    compare(rows[n]);
-    showGrid(items);
+    const items = combo.sectionKeys.map(key => index.get(key)!);
+    const heading = summary(rows[n],items);
+    const detail = `등교 ${campus}일 · 공강 ${gaps}교시 · 최장 연강 ${streak}교시`;
+    current = {items,credits,days,periods,summary:[heading,detail].join('\n')};
+    get('#current-summary').textContent = current.summary;
+    compare();
+    showGrid(items,'current');
+    showDay(items);
+    setCurrent(current, value => {
+      button('#week-view').click();
+      setPin(value);
+    });
     button('#calendar').onclick = () => openCalendar(items);
-    const term = items.find(item => item.subject.term)?.subject.term;
+    const term = items.find(item => item.term)?.term;
     text.value = [`${term ? term + ' · ' : ''}${limitation ? '일부 결과 · ' + limitation + ' · ' : ''}${credits}학점`,
       ...items.map(({ label, credits, section }) => `${label} · ${credits}학점 · ${section.sessions.map(describe).join(' / ')}`),
     ].join('\n');
@@ -192,7 +170,7 @@ export function present(result: Result, subjects: Subject[]) {
     image.onclick = () => {
       const current = file.href;
       const status = get('#image-status');
-      const canvas = renderImage((limitation ? '일부 결과 · ' : '') + summary(rows[n]),items);
+      const canvas = renderImage((limitation ? '일부 결과 · ' : '') + heading,items);
       const fallback = '이미지로 저장하기 어렵습니다. 시간표 인쇄 또는 텍스트 저장을 이용하세요.';
       if (!canvas) {
         status.textContent = fallback;
@@ -219,14 +197,10 @@ export function present(result: Result, subjects: Subject[]) {
   }
   pin.onclick = () => {
     const n = Number(choices.value);
-    pinned = pinned ? undefined : rows[n];
-    pin.setAttribute('aria-pressed', String(!!pinned));
-    pin.textContent = pinned ? '고정 해제' : '현재 조합 고정';
-    if (pinned) {
-      get('#baseline-summary').textContent = indicators(pinned);
-      showGrid(itemsFor(pinned), true);
-      show(n + 1 < rows.length ? n + 1 : n - 1);
-    } else compare(rows[n]);
+    if (pinned) return setPin();
+    button('#week-view').click();
+    setPin(current);
+    show(n + 1 < rows.length ? n + 1 : n - 1);
   };
   button('#prev').onclick = () => show(Number(choices.value) - 1);
   button('#next').onclick = () => show(Number(choices.value) + 1);

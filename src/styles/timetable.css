@@ -8,7 +8,21 @@
   .line.catalog-actions { justify-content: start; margin-block: 14px; }
   #term-box { display: flex; align-items: center; }
   #source { margin: 12px 0; color: var(--ink); font-weight: 650; }
-  .queries { display: grid; grid-template-columns: 2fr 1fr auto; gap: 14px; align-items: end; }
+  .queries { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 14px; align-items: end; }
+  .queries + .hint { margin-top: 12px; }
+  #favorites { padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; margin: 12px 0; }
+  #favorites label { margin-top: 12px; }
+  #saved-summary { white-space: pre-line; }
+  #saved-picker, #category { width: 100%; }
+  #favorite[aria-pressed="true"], #day-switch [aria-pressed="true"] { color: var(--primary); background: var(--wash); border-color: currentColor; }
+  #day-switch { display: grid; grid-template-columns: 1.5fr repeat(6, minmax(0, 1fr)); gap: 4px; margin-block: 14px; }
+  #day-switch button { padding-inline: 0; }
+  #agenda h3 { font-size: 1rem; margin-block: 14px 6px; }
+  #agenda strong { color: var(--primary); }
+  #agenda li:last-child { margin-bottom: 10px; }
+  @media screen {
+    #agenda:not([hidden]) ~ .schedules, #agenda:not([hidden]) ~ .schedules + .hint { display: none; }
+  }
   #found, #selection:not(:empty) { margin-top: 14px; color: var(--primary); }
   #offerings { margin: 2px 0 12px; }
   #offerings li { display: grid; align-items: center; grid-template-columns: 1fr minmax(0, 44%) 92px; }
@@ -122,8 +136,11 @@
   @media (max-width: 850px) {
     .semester { padding-inline: 14px; }
     #term-label { display: block; margin: 4px 0 0; }
-    .queries, #offerings li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-    .queries label:first-child, #offerings li div { grid-column: 1 / -1; }
+    .queries { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    #offerings li { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .queries label:first-child, .queries button, #offerings li div { grid-column: 1 / -1; }
+    .compare-controls button { flex: 1 0 42%; padding-inline: 4px; }
+    .compare-controls button:last-child { flex-basis: 100%; }
     .catalog-actions { gap: 6px; }
     .catalog-actions button { flex: 1; padding-inline: 6px; }
     #term-box { width: 100%; }

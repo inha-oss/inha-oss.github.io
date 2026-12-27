@@ -1,6 +1,6 @@
 import { koreanDate } from '../../lib/status';
 import { parseCatalog, CatalogError, type Offering, type Catalog } from '../../lib/timetable/catalog';
-import { createSearch } from '../../lib/timetable/search';
+import { createSearch, type Match } from '../../lib/timetable/search';
 import { button, get, input, node, select } from './dom';
 import { creditRange, describe, normalize, type Subject } from './model';
 
@@ -8,16 +8,16 @@ const pageSize = 6;
 const demo: Catalog = {
   term: '가상 학기', date: '2026-12-27', source: 'INHA OSS 연습용 · 실제 개설 강의 아님',
   courses: [
-    { code:'LAB101', name:'자료구조', creditUnits:6, departments:['컴퓨터공학과'], sections:[
-      { name:'001', sessions:[{kind:'fixed',day:1,start:2,end:3},{kind:'fixed',day:3,start:2,end:3}] },
-      { name:'002', sessions:[{kind:'fixed',day:2,start:4,end:6}] },
+    { code:'LAB101', name:'자료구조', creditUnits:6, sections:[
+      { name:'001', listings:[{departments:['컴퓨터공학과'],categories:['전공필수']}], sessions:[{kind:'fixed',day:1,start:2,end:3},{kind:'fixed',day:3,start:2,end:3}] },
+      { name:'002', listings:[{departments:['컴퓨터공학과'],categories:['전공선택']}], sessions:[{kind:'fixed',day:2,start:4,end:6}] },
     ] },
-    { code:'LAB201', name:'데이터 시각화', creditUnits:6, departments:['디자인학과','컴퓨터공학과'], sections:[
-      { name:'001', sessions:[{kind:'fixed',day:1,start:3,end:5}] },
-      { name:'002', sessions:[{kind:'fixed',day:5,start:5,end:7}] },
+    { code:'LAB201', name:'데이터 시각화', creditUnits:6, sections:[
+      { name:'001', listings:[{departments:['디자인학과'],categories:['전공필수']}], sessions:[{kind:'fixed',day:1,start:3,end:5}] },
+      { name:'002', listings:[{departments:['컴퓨터공학과'],categories:['전공선택']}], sessions:[{kind:'fixed',day:5,start:5,end:7}] },
     ] },
-    { code:'LAB302', name:'오픈소스 실습', creditUnits:3, departments:['소프트웨어학과'], sections:[
-      { name:'001', sessions:[{kind:'fixed',day:6,start:1,end:2},{kind:'async'}] },
+    { code:'LAB302', name:'오픈소스 실습', creditUnits:3, sections:[
+      { name:'001', listings:[{departments:['소프트웨어학과'],categories:['교양선택']}], sessions:[{kind:'fixed',day:6,start:1,end:2},{kind:'async'}] },
     ] },
   ],
 };
@@ -33,17 +33,18 @@ async function readFiles(files: FileList) {
   return contents;
 }
 
-export function setupCatalog(current: () => Subject[], add: (course: Offering, section: string, term: string) => void) {
+export function setupCatalog(current: () => Subject[], add: (course: Offering, selected: Set<string>, term: string) => void) {
   const panel = get<HTMLDetailsElement>('#catalog');
   const dialog = get<HTMLDialogElement>('#importer');
   const form = get<HTMLFormElement>('#load-catalog');
   const terms = select('#terms');
+  const category = select('#category');
   const query = input('#query'), dept = input('#department');
   const list = get('#offerings');
   const message = get('#selection');
   const catalogs = new Map<string, Catalog>();
   let search: ReturnType<typeof createSearch> | undefined;
-  let matches: Offering[] = [];
+  let matches: Match[] = [];
   let offset = 0;
   let version = 0;
 
@@ -69,28 +70,34 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
   function display() {
     list.replaceChildren();
     const end = Math.min(offset + pageSize, matches.length);
-    get('#found').textContent = matches.length ? `${matches.length}과목 중 ${offset + 1}–${end}번째` : '검색 결과가 없습니다. 과목명이나 학과를 바꿔 보세요.';
+    get('#found').textContent = matches.length ? `${matches.length}과목 중 ${offset + 1}–${end}번째` : '검색 결과가 없습니다. 검색어나 이수 구분을 바꿔 보세요.';
     get('#browse-pages').hidden = matches.length <= pageSize;
     button('#back-page').disabled = offset === 0;
     button('#forward-page').disabled = end === matches.length;
     for (let i = offset; i < end; i++) {
-      const course = matches[i];
+      const {course,sections} = matches[i];
       const row = node('li');
       row.dataset.code = course.code;
       row.dataset.title = normalize(course.name);
       const summary = node('div');
-      summary.append(node('strong', `${course.name} · ${creditRange(course).label}`),
-        node('p', `${course.code} · ${course.departments.join(' · ') || '학과 정보 없음'}`));
+      const tags = new Set<string>();
+      for (const section of sections) for (const listing of section.listings) {
+        for (const name of listing.departments) tags.add(name);
+        for (const name of listing.categories) tags.add(name);
+      }
+      summary.append(node('strong', `${course.name} · ${creditRange({creditUnits:course.creditUnits,sections}).label}`),
+        node('p', [course.code,...tags].join(' · ')));
       const choice = node('select');
       choice.setAttribute('aria-label', `${course.code} 분반 선택`);
-      if (course.sections.length > 1) choice.add(new Option(`전체 ${course.sections.length}개 분반 비교`, ''));
-      for (const section of course.sections) {
+      if (sections.length > 1) choice.add(new Option(`검색된 ${sections.length}개 분반 비교`, ''));
+      for (const section of sections) {
         const credits = (section.creditUnits ?? course.creditUnits) / 2;
-        choice.add(new Option(`${section.name}분반 · ${credits}학점 · ${section.sessions.map(describe).join(' / ')}`,section.name));
+        const categories = new Set(section.listings.flatMap(l => l.categories));
+        choice.add(new Option([`${section.name}분반`,...categories,`${credits}학점`,section.sessions.map(describe).join(' / ')].join(' · '),section.name));
       }
       const action = node('button');
       action.onclick = () => {
-        add(course, choice.value, terms.value);
+        add(course, new Set(choice.value ? [choice.value] : sections.map(s => s.name)), terms.value);
         message.textContent = `${course.name} 과목을 추가했습니다. 내 과목에서 분반을 조정하세요.`;
       };
       row.append(summary,choice,action);
@@ -99,12 +106,12 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
     refresh();
   }
   function filter() {
-    matches = search!(query.value, dept.value);
+    matches = search!(query.value, dept.value, category.value);
     offset = 0;
     display();
   }
   function clear() {
-    query.value = dept.value = '';
+    query.value = dept.value = category.value = '';
     filter();
     query.focus();
   }
@@ -113,6 +120,13 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
     catalogs.set(catalog.term, catalog);
     terms.value = catalog.term;
     search = createSearch(catalog.courses);
+    const labels = new Set<string>();
+    for (const course of catalog.courses) for (const section of course.sections) {
+      for (const listing of section.listings) for (const name of listing.categories) labels.add(name);
+    }
+    category.replaceChildren(new Option(labels.size ? '전체' : '구분 정보 없음',''));
+    for (const name of [...labels].sort((a,b) => a.localeCompare(b,'ko'))) category.add(new Option(name,name));
+    category.disabled = !labels.size;
     get('#term-label').textContent = `${catalog.term} · ${catalog.courses.length}과목 · ${catalog.date} 기준`;
     get('#source').textContent = `${catalog.source} · ${catalog.term} · 기준일 ${catalog.date}`;
     get('#browser').hidden = false;
@@ -154,6 +168,7 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
     }
   };
   query.oninput = dept.oninput = filter;
+  category.onchange = filter;
   button('#clear-query').onclick = clear;
   button('#forward-page').onclick = () => { offset += pageSize; display(); };
   button('#back-page').onclick = () => { offset -= pageSize; display(); };
@@ -167,6 +182,7 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
     search = undefined;
     query.value = dept.value = '';
     terms.replaceChildren();
+    category.replaceChildren();
     list.replaceChildren();
     get('#found').textContent = get('#source').textContent = '';
     get('#term-box').hidden = get('#browser').hidden = true;
