@@ -1,0 +1,30 @@
+{
+  "name": "inha-oss-homepage",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.24.0 <25 || >=26.0.0"
+  },
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "test": "vitest run src",
+    "build": "astro build && node scripts/check-dist.mjs",
+    "preview": "astro preview",
+    "test:e2e": "playwright test",
+    "verify": "npm run check && npm test && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

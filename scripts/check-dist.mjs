@@ -1,0 +1,54 @@
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const root = new URL('../dist/', import.meta.url);
+const files = new Set();
+function collect(dir) {
+  for (const name of readdirSync(dir)) {
+    const entry = join(dir, name);
+    const path = relative('dist', entry).replaceAll('\\', '/');
+    const stat = lstatSync(entry);
+    const first = decodeURIComponent(path).split(/[\\/]/)[0].toLowerCase();
+    if (first === 'inha-sugang-timetable-generator' || first.startsWith('.') || stat.isSymbolicLink()) {
+      throw new Error(`예약 또는 비공개 경로: ${path}`);
+    }
+    if (stat.isDirectory()) collect(entry);
+    else if (stat.isFile() && stat.nlink === 1 && !/\.(map|md|ts|env)$/i.test(name)) files.add(path);
+    else throw new Error(`지원하지 않는 파일: ${path}`);
+  }
+}
+collect('dist');
+const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
+for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
+const home = new Set(['index.html']);
+const html = new Map();
+for (const path of files) {
+  if (path.endsWith('.html')) html.set(path, readFileSync(new URL(path, root), 'utf8'));
+}
+for (const [path, text] of html) {
+  const base = new URL(path, 'https://inha-oss.github.io/');
+  for (const [, attr, value] of text.matchAll(/\s(href|src)="([^"]+)"/g)) {
+    const url = new URL(value, base);
+    if (url.origin !== base.origin || /^\/inha-sugang-timetable-generator\//.test(url.pathname)) {
+      if (attr !== 'href' || url.protocol !== 'https:' || url.username || url.password ||
+          !['github.com', 'inha-oss.github.io', 'sugang.inha.ac.kr'].includes(url.host)) {
+        throw new Error(`외부 자산 또는 미허용 주소: ${path}`);
+      }
+      continue;
+    }
+    const target = decodeURIComponent(url.pathname.slice(1)) + (url.pathname.endsWith('/') ? 'index.html' : '');
+    if (!files.has(target) || (url.hash && !html.get(target)?.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`))) {
+      throw new Error(`깨진 연결: ${path} → ${value}`);
+    }
+    if (path === 'index.html' && !html.has(target)) home.add(target);
+  }
+}
+let total = 0, js = 0;
+for (const path of home) {
+  const size = gzipSync(readFileSync(new URL(path, root))).length;
+  total += size;
+  if (path.endsWith('.js')) js += size;
+}
+if (total > 500_000 || js > 75_000) throw new Error('홈 전송량 예산 초과');
+console.log(`${html.size} HTML pages, links OK · home direct assets gzip ${total} B (external JS ${js} B)`);
