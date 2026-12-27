@@ -2,7 +2,8 @@ import Solver from './solver.worker?worker&inline';
 import { creditUnits } from '../../lib/timetable/validate';
 import { Runner } from './runner';
 import { edit } from './editor';
-import { examples, forWorker, normalize, describe, type Subject } from './model';
+import { examples, forWorker, normalize, describe, subjectName, type Subject } from './model';
+import { setupCatalog } from './catalog';
 import { button, get, input, node, select } from './dom';
 import { clearResults, present } from './results';
 
@@ -14,6 +15,18 @@ const add = button('#add'), sample = button('#examples');
 const generate = button('#generate'), cancel = button('#cancel');
 let subjects: Subject[] = [];
 let serial = 0;
+const catalog = setupCatalog(() => subjects, (course, section, term) => {
+  discard();
+  const courseKey = String(++serial);
+  subjects.push({
+    courseKey, term, code: course.code, name: course.name, creditUnits: course.creditUnits, required:true,
+    sections:course.sections.map((s,i) => ({
+      ...s, sectionKey:`${courseKey}-${i}`, enabled:!section || section === s.name,
+    })),
+  });
+  find.value = '';
+  render();
+});
 
 function busy(state: boolean) {
   generate.hidden = state;
@@ -28,7 +41,7 @@ function filter() {
   const query = normalize(find.value);
   let shown = 0;
   subjects.forEach((subject, i) => {
-    const hit = normalize(subject.name).includes(query) || subject.sections.some(s => normalize(s.name).includes(query));
+    const hit = normalize(subjectName(subject)).includes(query) || subject.sections.some(s => normalize(s.name).includes(query));
     (courses.children[i] as HTMLElement).hidden = !hit;
     if (hit) shown++;
   });
@@ -57,6 +70,7 @@ function render() {
   courses.replaceChildren();
   get('#count').textContent = String(subjects.length);
   sample.hidden = subjects.length > 0;
+  catalog.refresh();
   add.disabled = subjects.length >= 64;
   if (!subjects.length) {
     courses.append(node('p', '과목을 추가하거나 가상 예시로 시작해 보세요.'));
@@ -66,7 +80,7 @@ function render() {
     const panel = node('fieldset');
     const head = node('div');
     head.className = 'line';
-    const title = node('strong', `${subject.name} · ${subject.creditUnits / 2}학점`);
+    const title = node('strong', `${subjectName(subject)} · ${subject.creditUnits / 2}학점`);
     title.id = `course-${subject.courseKey}`;
     panel.setAttribute('aria-labelledby', title.id);
     const modify = node('button', '수정'), remove = node('button', '삭제');
@@ -99,6 +113,7 @@ function reset() {
   discard();
   subjects = [];
   serial = 0;
+  catalog.reset();
   min.value = '0';
   max.value = '21';
   find.value = '';

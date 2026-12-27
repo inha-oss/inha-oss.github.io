@@ -79,7 +79,8 @@ function showGrid(items: Selected[]) {
 export function present(result: Result, subjects: Subject[]) {
   const index = new Map<string, Selected>();
   subjects.forEach((subject, i) => subject.sections.forEach(section => {
-    index.set(section.sectionKey, { subject, section, color: i % 4, label: `${subject.name} ${section.name}분반` });
+    const label = subject.code ? `${subject.name} ${subject.code}-${section.name}` : `${subject.name} ${section.name}분반`;
+    index.set(section.sectionKey, { subject, section, color: i % 4, label });
   }));
   const { combinations, conflict } = result;
   const limitation = result.type === 'limited' ? (result.reason === 'attempts' ? '100만 회 탐색 한도' : '5,000개 표시 한도') : '';
@@ -89,8 +90,9 @@ export function present(result: Result, subjects: Subject[]) {
   if (conflict) {
     const note = get('#conflict');
     note.hidden = false;
-    const { leftKey, rightKey, day, start, end } = conflict;
-    note.textContent = `제외한 필수 분반 예시: ${index.get(leftKey)!.label} ↔ ${index.get(rightKey)!.label} · ${describe({ kind: 'fixed', day, start, end })} 겹침`;
+    const { leftKey, rightKey } = conflict;
+    const overlap = 'web' in conflict ? `셀${conflict.web} 코드` : describe({ kind: 'fixed', ...conflict });
+    note.textContent = `제외한 필수 분반 예시: ${index.get(leftKey)!.label} ↔ ${index.get(rightKey)!.label} · ${overlap} 겹침`;
   }
   if (!combinations.length) return;
   get('#initial').hidden = true;
@@ -133,7 +135,8 @@ export function present(result: Result, subjects: Subject[]) {
     get('#verification').hidden = !combo.unverifiedKeys.length;
     const items = combo.sectionKeys.map(key => index.get(key)!);
     showGrid(items);
-    text.value = [`${limitation ? '일부 결과 · ' + limitation + ' · ' : ''}${credits}학점`,
+    const term = items.find(item => item.subject.term)?.subject.term;
+    text.value = [`${term ? term + ' · ' : ''}${limitation ? '일부 결과 · ' + limitation + ' · ' : ''}${credits}학점`,
       ...items.map(({ label, subject, section }) => `${label} · ${subject.creditUnits / 2}학점 · ${section.sessions.map(describe).join(' / ')}`),
     ].join('\n');
     file.href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }));

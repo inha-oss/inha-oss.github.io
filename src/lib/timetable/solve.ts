@@ -4,6 +4,7 @@ const MAX_ATTEMPTS = 1_000_000;
 const MAX_RESULTS = 5000;
 
 export function overlaps(a: Session, b: Session): boolean {
+  if (a.kind === 'tbd' && b.kind === 'tbd') return a.web !== undefined && a.web === b.web;
   if (a.kind !== 'fixed' || b.kind !== 'fixed') return false;
   // 같은 요일에서 양 끝을 포함하는 구간으로 판정
   return a.day === b.day && a.start <= b.end && b.start <= a.end;
@@ -30,18 +31,15 @@ export function solve(job: Job): Result {
       if (k < 0) continue;
       const placed = courses[d].sections[k];
       pairs: for (const a of placed.sessions) {
-        if (a.kind !== 'fixed') continue;
         for (const b of candidate.sessions) {
-          if (b.kind !== 'fixed' || !overlaps(a, b)) continue;
+          if (!overlaps(a, b)) continue;
           if (conflict === null && candRequired && courses[d].required) {
-            // 필수 분반끼리 처음 실제로 만난 충돌만 정확한 교집합으로 기록
-            conflict = {
-              leftKey: placed.sectionKey,
-              rightKey: candidate.sectionKey,
-              day: a.day,
-              start: a.start > b.start ? a.start : b.start,
-              end: a.end < b.end ? a.end : b.end,
-            };
+            const keys = { leftKey: placed.sectionKey, rightKey: candidate.sectionKey };
+            if (a.kind === 'fixed' && b.kind === 'fixed') {
+              conflict = { ...keys, day: a.day, start: Math.max(a.start, b.start), end: Math.min(a.end, b.end) };
+            } else if (a.kind === 'tbd' && a.web !== undefined) {
+              conflict = { ...keys, web: a.web };
+            }
             return false;
           }
           // 더 기록할 충돌이 없으면 바로 거절
