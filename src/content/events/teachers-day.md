@@ -7,7 +7,7 @@
   "checkedOn": "2026-12-27",
   "reviewOn": "2027-01-26",
   "commemoratedOn": "2023-05-15",
-  "source": "https://github.com/inha-oss/inha-professor-appreciation/blob/archive/2023-teachers-day/README.md"
+  "source": "https://github.com/inha-oss/.github/blob/main/docs/project-lifecycle.md#2023-%EC%8A%A4%EC%8A%B9%EC%9D%98-%EB%82%A0"
 }
 ---
 학생들이 수업에서 배운 점과 감사의 마음을 편지로 전했습니다. 달력의 5월 15일은 스승의 날을 표시한 기념일로, 편지를 받기 시작하거나 마감한 날짜가 아닙니다.

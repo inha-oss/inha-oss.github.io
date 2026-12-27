@@ -17,8 +17,8 @@
   },
   "events/teachers-day": {
     "publisher": "INHA OSS",
-    "url": "https://github.com/inha-oss/inha-professor-appreciation/blob/archive/2023-teachers-day/README.md",
-    "sourceLabel": "보존 저장소에서 행사 설명 읽기",
+    "url": "https://github.com/inha-oss/.github/blob/main/docs/project-lifecycle.md#2023-%EC%8A%A4%EC%8A%B9%EC%9D%98-%EB%82%A0",
+    "sourceLabel": "조직의 행사 종료 안내 읽기",
     "available": true
   },
   "events/git-workshop": {

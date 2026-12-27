@@ -136,8 +136,9 @@ test.describe('JavaScript 없이', () => {
     await page.getByRole('link', { name: /접수 종료 안내/ }).click();
     await expect(page.locator('main')).toContainText('메시지 접수는 모두 끝났습니다');
     await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /보존 저장소/ })).toHaveAttribute('href',
-      'https://github.com/inha-oss/inha-professor-appreciation/blob/archive/2023-teachers-day/README.md');
+    await expect(page.getByRole('link', { name: '조직의 행사 종료 안내 읽기' })).toHaveAttribute('href',
+      encodeURI('https://github.com/inha-oss/.github/blob/main/docs/project-lifecycle.md#2023-스승의-날'));
+    await expect(page.locator('main a[download]')).toHaveCount(0);
     await page.goto('/projects/login/');
     await page.getByRole('link', { name: /학교 로그인 없이/ }).click();
     await expect(page).toHaveURL('/join/#eligibility');

@@ -15,7 +15,7 @@ const options = Object.values(pathways);
           <button aria-pressed="true" data-filter="all">전체</button>
           <button aria-pressed="false" data-filter="live">바로 사용</button>
           <button aria-pressed="false" data-filter="work">개발·정비</button>
-          <button aria-pressed="false" data-filter="archive">참고·기록</button>
+          {projects.some(p => p.state.group === 'archive') && <button aria-pressed="false" data-filter="archive">참고·기록</button>}
         </div>
       </div>
       <div class="search" inert>
@@ -51,6 +51,7 @@ const options = Object.values(pathways);
       </div>
       <div class="actions retired">
         <strong>지원 종료 안내</strong>
+        <a class="next" href="/projects/appreciation/">감사 게시판과 행사 안내</a>
         <a class="next" href="/projects/notifier/">인하마루 알리미 제거 방법</a>
         <a class="next" href="/projects/android/">안드로이드 시간표 변환 안내</a>
       </div>
