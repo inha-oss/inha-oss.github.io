@@ -2,6 +2,9 @@ import type { Result, Combination } from '../../lib/timetable/types';
 import { days, describe, warning, type Choice, type Subject } from './model';
 import { button, get, node, select } from './dom';
 import { clearCalendar, openCalendar } from './calendar';
+import { comparePreference, metrics, type FixedSlot } from './ranking';
+import { renderImage } from './image';
+import { download } from './transfer';
 
 const order = select('#order');
 const choices = select('#choices');
@@ -13,10 +16,15 @@ const number = (n: number) => n.toLocaleString('ko-KR');
 const pin = button('#pin');
 const baseline = get('#baseline');
 const difference = get('#difference');
+const image = button('#save-image');
+const preference = get('#preference');
 interface Selected { label: string; section: Choice; subject: Subject; ordinal: number; credits: number }
 
 function clearExport() {
   clearCalendar();
+  image.onclick = null;
+  image.disabled = false;
+  get('#image-status').textContent = '';
   button('#calendar').onclick = null;
   if (file.hasAttribute('href')) URL.revokeObjectURL(file.href);
   file.removeAttribute('href');
@@ -38,7 +46,7 @@ button('#copy').onclick = async () => {
 };
 export function clearResults(message: string) {
   clearExport();
-  order.hidden = get('#results').hidden = get('#conflict').hidden = true;
+  preference.hidden = order.hidden = get('#results').hidden = get('#conflict').hidden = true;
   get('#initial').hidden = false;
   get('#status').textContent = message;
   get('#conflict').textContent = '';
@@ -109,19 +117,16 @@ export function present(result: Result, subjects: Subject[]) {
   if (!combinations.length) return;
   get('#initial').hidden = true;
   order.hidden = get('#results').hidden = false;
+  const fixed: FixedSlot[] = [];
   function summarize(combo: Combination, original: number) {
-    let credits = 0, mask = 0, periods = 0;
+    let credits = 0;
+    fixed.length = 0;
     for (const key of combo.sectionKeys) {
-      const { credits: value, section } = index.get(key)!;
-      credits += value;
-      for (const s of section.sessions) if (s.kind === 'fixed') {
-        mask |= 1 << s.day;
-        periods += s.end - s.start + 1;
-      }
+      const item = index.get(key)!;
+      credits += item.credits;
+      for (const slot of item.section.sessions) if (slot.kind === 'fixed') fixed.push(slot);
     }
-    let days = 0;
-    for (; mask; mask &= mask - 1) days++;
-    return { combo, original, credits, days, periods };
+    return { combo, original, credits, unknown:!!combo.unverifiedKeys.length, ...metrics(fixed) };
   }
   const rows = combinations.map(summarize);
   type Row = typeof rows[number];
@@ -133,6 +138,9 @@ export function present(result: Result, subjects: Subject[]) {
     const unknown = row.combo.unverifiedKeys.length ? ` · ${warning}` : '';
     const term = row.combo.sectionKeys.map(key => index.get(key)!.subject.term).find(Boolean);
     return `${term ? term + ' · ' : ''}${row.credits}학점 · 고정 ${row.days}일 · ${row.periods}교시${unknown}`;
+  }
+  function indicators(row: Row) {
+    return [summary(row), `등교 ${row.campus}일 · 공강 ${row.gaps}교시 · 최장 연강 ${row.streak}교시`].join('\n');
   }
   function compare(current: Row) {
     baseline.hidden = !pinned || current === pinned;
@@ -172,7 +180,7 @@ export function present(result: Result, subjects: Subject[]) {
     const { combo, credits } = rows[n];
     get('#verification').hidden = !combo.unverifiedKeys.length;
     const items = itemsFor(rows[n]);
-    get('#current-summary').textContent = summary(rows[n]);
+    get('#current-summary').textContent = indicators(rows[n]);
     compare(rows[n]);
     showGrid(items);
     button('#calendar').onclick = () => openCalendar(items);
@@ -181,10 +189,32 @@ export function present(result: Result, subjects: Subject[]) {
       ...items.map(({ label, credits, section }) => `${label} · ${credits}학점 · ${section.sessions.map(describe).join(' / ')}`),
     ].join('\n');
     file.href = URL.createObjectURL(new Blob([text.value], { type: 'text/plain;charset=utf-8' }));
+    image.onclick = () => {
+      const current = file.href;
+      const status = get('#image-status');
+      const canvas = renderImage((limitation ? '일부 결과 · ' : '') + summary(rows[n]),items);
+      const fallback = '이미지로 저장하기 어렵습니다. 시간표 인쇄 또는 텍스트 저장을 이용하세요.';
+      if (!canvas) {
+        status.textContent = fallback;
+        return;
+      }
+      image.disabled = true;
+      canvas.toBlob(blob => {
+        if (current !== file.href) return;
+        image.disabled = false;
+        if (blob) download(blob, 'timetable.png');
+        else status.textContent = fallback;
+      });
+    };
   }
   function sort() {
-    const by = order.value as 'credits' | 'days' | 'periods' | 'original';
-    rows.sort((a,b) => (by === 'credits' ? b.credits - a.credits : a[by] - b[by]) || a.original - b.original);
+    const by = order.value as 'credits' | 'days' | 'periods' | 'original' | 'gaps' | 'streak' | 'campus';
+    const recommend = by === 'gaps' || by === 'streak' || by === 'campus';
+    preference.hidden = !recommend;
+    if (recommend) {
+      rows.sort((a,b) => comparePreference(a,b,by));
+      preference.textContent = '표시된 결과 중 시간 미정이 없는 조합을 먼저 추천하고, 동점이면 학점이 높은 순입니다. 등교일은 대면 수업만, 공강·연강은 온라인 포함 고정 수업으로 계산합니다.';
+    } else rows.sort((a,b) => (by === 'credits' ? b.credits - a.credits : a[by] - b[by]) || a.original - b.original);
     show(0);
   }
   pin.onclick = () => {
@@ -193,7 +223,7 @@ export function present(result: Result, subjects: Subject[]) {
     pin.setAttribute('aria-pressed', String(!!pinned));
     pin.textContent = pinned ? '고정 해제' : '현재 조합 고정';
     if (pinned) {
-      get('#baseline-summary').textContent = summary(pinned);
+      get('#baseline-summary').textContent = indicators(pinned);
       showGrid(itemsFor(pinned), true);
       show(n + 1 < rows.length ? n + 1 : n - 1);
     } else compare(rows[n]);

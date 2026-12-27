@@ -97,10 +97,10 @@ test('입력 오류는 해당 칸에 초점을 두고 불완전한 결과를 남
   await save(page);
   await expect(page.locator('#credits')).toBeFocused();
   await page.locator('#credits').fill('1.5');
-  await page.getByLabel('시작 교시').fill('3');
+  await page.locator('#editor').getByLabel('시작 교시').fill('3');
   await save(page);
-  await expect(page.getByLabel('끝 교시')).toBeFocused();
-  await page.getByLabel('끝 교시').fill('4');
+  await expect(page.locator('#editor').getByLabel('끝 교시')).toBeFocused();
+  await page.locator('#editor').getByLabel('끝 교시').fill('4');
   await save(page);
   await page.locator('#min').fill('6');
   await page.locator('#max').fill('3');
@@ -122,9 +122,9 @@ test('모바일 입력은 네트워크나 저장소에 남지 않고 미정·격
   page.on('console',m => logs.push(m.text()));
   await add(page,sentinel);
   await page.getByLabel('수업 방식').selectOption('online');
-  await page.getByLabel('요일').selectOption('토');
-  await page.getByLabel('시작 교시').fill('11');
-  await page.getByLabel('끝 교시').fill('12');
+  await page.locator('#editor').getByLabel('요일').selectOption('토');
+  await page.locator('#editor').getByLabel('시작 교시').fill('11');
+  await page.locator('#editor').getByLabel('끝 교시').fill('12');
   await page.getByRole('button',{name:/수업 추가/}).click();
   await page.getByLabel('수업 방식').last().selectOption('tbd');
   await expect(page.locator('#editor').evaluate(el=>el.scrollWidth<=el.clientWidth)).resolves.toBe(true);
