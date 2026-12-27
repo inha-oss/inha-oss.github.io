@@ -2,7 +2,7 @@
 
 # INHA OSS 홈페이지
 
-**개발 중** · Astro 7 · TypeScript · Node.js 24 · 정적 HTML
+[**홈페이지 열기**](https://inha-oss.github.io/) · Astro 7 · TypeScript · Node.js 24 · 정적 HTML
 
 [실행 화면](#실행-화면) · [빠른 시작](#빠른-시작) · [검증](#검증) · [원고 수정](#원고-수정) · [문의](https://github.com/inha-oss/.github/blob/main/SUPPORT.md)
 
@@ -41,7 +41,11 @@ npm run preview
 - `npm run build`: `dist/` 생성, 내부 링크·필수 페이지·기존 서비스 경로 충돌과 홈 직접 자산 크기 검사
 - `npm run test:e2e`: 빌드한 사이트에서 검색·초기화, 키보드 탐색, 화면 폭, 스크립트 비활성화, 오류 페이지와 지원 링크 확인. 실제 제보나 외부 서비스 이용은 하지 않습니다.
 
-GitHub Actions는 읽기 전용 검사만 실행합니다. 저장소에 코드를 올려도 Pages 배포를 요청하지 않습니다. 기존 시간표의 `/inha-sugang-timetable-generator/` 경로는 이 사이트가 소유하지 않습니다. 실제 게시 전에는 [출시 조건](https://github.com/inha-oss/.github/blob/main/docs/launch-operations.md)을 확인합니다. 게시 문제가 생기면 후속 배포를 멈추고, 문제가 된 변경을 되돌리는 PR을 검토한 뒤 새 빌드로 검증합니다.
+## 운영 배포
+
+Push와 PR은 읽기 전용 검사만 실행합니다. 게시할 때는 [Website checks](https://github.com/inha-oss/inha-oss.github.io/actions/workflows/check.yml)의 **Run workflow**에서 `main`을 선택하고 게시 항목을 켭니다. 같은 실행에서 전체 검사를 통과한 `dist/`를 다시 빌드하지 않고 `github-pages` 환경으로 전달합니다. 게시 전에 `main`이 바뀌면 중단합니다.
+
+게시 후 [홈](https://inha-oss.github.io/)·프로젝트 상세·잘못된 주소의 404 응답과 [기존 시간표](https://inha-oss.github.io/inha-sugang-timetable-generator/)를 확인하세요. 시간표 경로는 이 사이트가 소유하지 않습니다. 문제가 있으면 후속 배포를 멈추고 원인 변경을 되돌리는 PR을 검토한 뒤 새 빌드로 검증합니다. [출시와 복구 기준](https://github.com/inha-oss/.github/blob/main/docs/launch-operations.md)
 
 ## 원고 수정
 
