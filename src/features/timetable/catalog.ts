@@ -2,7 +2,7 @@ import { koreanDate } from '../../lib/status';
 import { parseCatalog, CatalogError, type Offering, type Catalog } from '../../lib/timetable/catalog';
 import { createSearch } from '../../lib/timetable/search';
 import { button, get, input, node, select } from './dom';
-import { describe, normalize, type Subject } from './model';
+import { creditRange, describe, normalize, type Subject } from './model';
 
 const pageSize = 6;
 const demo: Catalog = {
@@ -77,13 +77,14 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
       row.dataset.code = course.code;
       row.dataset.title = normalize(course.name);
       const summary = node('div');
-      summary.append(node('strong', `${course.name} · ${course.creditUnits / 2}학점`),
+      summary.append(node('strong', `${course.name} · ${creditRange(course).label}`),
         node('p', `${course.code} · ${course.departments.join(' · ') || '학과 정보 없음'}`));
       const choice = node('select');
       choice.setAttribute('aria-label', `${course.code} 분반 선택`);
       if (course.sections.length > 1) choice.add(new Option(`전체 ${course.sections.length}개 분반 비교`, ''));
       for (const section of course.sections) {
-        choice.add(new Option(`${section.name}분반 · ${section.sessions.map(describe).join(' / ')}`,section.name));
+        const credits = (section.creditUnits ?? course.creditUnits) / 2;
+        choice.add(new Option(`${section.name}분반 · ${credits}학점 · ${section.sessions.map(describe).join(' / ')}`,section.name));
       }
       const action = node('button');
       action.onclick = () => {

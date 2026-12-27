@@ -1,6 +1,6 @@
 import { creditUnits } from '../../lib/timetable/validate';
 import { overlaps } from '../../lib/timetable/solve';
-import { normalize, type Choice, type Slot, type Subject } from './model';
+import { creditRange, normalize, type Choice, type Slot, type Subject } from './model';
 import { button, clone, get, input, select } from './dom';
 
 const editor = get<HTMLDialogElement>('#editor');
@@ -42,6 +42,7 @@ function addSection(choice?: Choice) {
   const row = clone('#section-template');
   const name = input('.section-name', row);
   name.value = choice?.name ?? String(sections.childElementCount + 1).padStart(2, '0');
+  input('.section-units', row).value = choice?.creditUnits === undefined ? '' : String(choice.creditUnits / 2);
   const times = get('.sessions', row);
   if (choice) choice.sessions.forEach(s => addTime(times, s));
   else addTime(times);
@@ -85,7 +86,7 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
       return issue('이미 있는 과목입니다. 기존 과목을 수정해 분반을 추가하세요.', title);
     }
     const units = creditUnits(credits.value);
-    if (!Number.isSafeInteger(units) || !Number.isSafeInteger(all.reduce((n,c) => c === original ? n : n + c.creditUnits, units))) {
+    if (!Number.isSafeInteger(units)) {
       return issue('0 이상의 학점을 0.5 단위로, 안전한 숫자 범위 안에서 입력하세요.', credits);
     }
     const choices: Choice[] = [];
@@ -93,6 +94,11 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
       const field = input('.section-name', row);
       const label = field.value.trim();
       if (!label || choices.some(c => normalize(c.name) === normalize(label))) return issue('서로 다른 분반명을 입력하세요.', field);
+      const override = input('.section-units', row);
+      const value = override.value.trim() ? creditUnits(override.value) : undefined;
+      if (value !== undefined && !Number.isSafeInteger(value)) {
+        return issue('분반 학점은 비워 두거나 0 이상, 0.5 단위로 입력하세요.', override);
+      }
       const sessions: Slot[] = [];
       for (const time of row.querySelectorAll('.slot')) {
         const kind = select('.kind', time).value;
@@ -114,7 +120,11 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
         sessions.push(slot);
       }
       const enabled = original?.sections.find(c => c.name === label)?.enabled ?? true;
-      choices.push({ name: label, enabled, sectionKey: `${courseKey}-${choices.length}`, sessions });
+      choices.push({ name: label, enabled, sectionKey: `${courseKey}-${choices.length}`, sessions, creditUnits:value });
+    }
+    const maximum = creditRange({creditUnits:units, sections:choices}).max;
+    if (!Number.isSafeInteger(all.reduce((sum,c) => c === original ? sum : sum + creditRange(c).max, maximum))) {
+      return issue('선택 가능한 총 학점이 안전한 숫자 범위를 넘습니다.', credits);
     }
     if (!choices.some(s => s.enabled)) choices[0].enabled = true;
     editor.close();

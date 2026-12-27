@@ -6,6 +6,15 @@ export interface Subject extends Course { name: string; sections: Choice[]; code
 export function subjectName(subject: Subject) {
   return subject.code ? `${subject.name} (${subject.code})` : subject.name;
 }
+export function creditRange(course: { creditUnits: number; sections: {creditUnits?: number}[] }) {
+  let min = Infinity, max = 0;
+  for (const section of course.sections) {
+    const units = section.creditUnits ?? course.creditUnits;
+    min = Math.min(min, units);
+    max = Math.max(max, units);
+  }
+  return { max, label: min === max ? `${max / 2}학점` : `${min / 2}–${max / 2}학점` };
+}
 export const days = '월화수목금토';
 export const warning = '시간 미정 · 검증 미완료';
 export function describe(slot: Slot) {
@@ -17,7 +26,7 @@ export function describe(slot: Slot) {
 export function forWorker(subject: Subject): Course {
   const { courseKey, creditUnits, required, sections } = subject;
   return { courseKey, creditUnits, required, sections: sections.filter(s => s.enabled).map(s => ({
-    sectionKey: s.sectionKey, sessions: s.sessions.map(({ online, ...time }) => time),
+    sectionKey: s.sectionKey, creditUnits: s.creditUnits, sessions: s.sessions.map(({ online, ...time }) => time),
   })) };
 }
 export const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');

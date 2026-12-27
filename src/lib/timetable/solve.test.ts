@@ -9,6 +9,19 @@ const section = (sectionKey: string, ...sessions: Session[]): Section => ({ sect
 const course = (courseKey: string, ...sections: Section[]): Course => ({ courseKey, required: true, creditUnits: 6, sections });
 const job = (...courses: Course[]): Job => ({ jobId: 1, type: 'solve', courses, minUnits: 0, maxUnits: 12 });
 const a = course('a', section('a1', fixed(2, 3)));
+
+it('uses the chosen section credit for both bounds and validates the maximum feasible sum', () => {
+  const mixed = course('x', {...section('x1',fixed(1,2)),creditUnits:0},
+    {...section('x2',fixed(1,2)),creditUnits:5}, section('x3',fixed(1,2)));
+  for (const [index,units] of [0,5,6].entries()) {
+    const exact = {...job(mixed),minUnits:units,maxUnits:units};
+    expect(solve(exact).combinations.map(c=>c.sectionKeys)).toEqual([[`x${index+1}`]]);
+  }
+  mixed.sections[0].creditUnits = -1;
+  expect(invalidField(job(mixed))).toContain('sections.0.creditUnits');
+  mixed.sections[0].creditUnits = Number.MAX_SAFE_INTEGER;
+  expect(invalidField(job(mixed,a))).toMatch(/creditUnits/);
+});
 const b = course('b', section('b1', fixed(3, 4)), section('b2', fixed(4, 5)));
 const clash = { leftKey: 'a1', rightKey: 'b1', day: 1, start: 3, end: 3 };
 

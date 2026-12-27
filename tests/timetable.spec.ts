@@ -9,6 +9,53 @@ async function add(page: Page, name: string) {
 }
 const save = (page: Page) => page.getByRole('button',{name:'과목 저장'}).click();
 
+test('기본 학점과 0학점 분반을 구분하고 일정이 없으면 다운로드를 막는다', async ({page}) => {
+  await page.goto(path);
+  await add(page,'실습');
+  await page.locator('#more').click();
+  const override = page.locator('.section-units').last();
+  await override.fill('1.25');
+  await save(page);
+  await expect(override).toBeFocused();
+  await override.fill('0');
+  await page.locator('.slot select').first().selectOption('online');
+  await page.getByLabel('수업 방식').last().selectOption('async');
+  await save(page);
+  await page.locator('#courses button').first().click();
+  await page.locator('#credits').fill('2.5');
+  await save(page);
+  await page.locator('#generate').click();
+  await expect(page.locator('#current-summary')).toContainText('2.5학점');
+  for (const kind of ['온라인','비동기']) {
+    await page.locator('#calendar').click();
+    await expect(page.locator('#cal-alert')).toContainText('저장할 대면 수업이 없습니다');
+    await expect(page.locator('#cal-skipped')).toContainText(kind);
+    await expect(page.locator('#cal-file')).toBeHidden();
+    await page.locator('#cal-close').click();
+    if (kind === '온라인') await page.locator('#next').click();
+  }
+  await expect(page.locator('#current-summary')).toContainText('0학점');
+});
+
+test('고정한 기준은 정렬과 페이지 이동을 따라 바뀌지 않는다', async ({page}) => {
+  await page.goto(path);
+  await page.locator('#examples').click();
+  await page.locator('#generate').click();
+  await page.locator('#choices').selectOption('19');
+  const text = await page.locator('#details').textContent();
+  await page.locator('#pin').click();
+  await expect(page.locator('#choices')).toHaveValue('20');
+  await expect(page.locator('#baseline-details')).toHaveText(text!);
+  await page.locator('#order').selectOption('credits');
+  await expect(page.locator('#baseline-details')).toHaveText(text!);
+  await page.locator('#order').selectOption('original');
+  await page.locator('#choices').selectOption('19');
+  await expect(page.locator('#difference')).toContainText('기준과 같은 조합');
+  await expect(page.locator('.schedules table:visible')).toHaveCount(1);
+  await page.locator('#pin').click();
+  await expect(page.locator('#difference')).toBeHidden();
+});
+
 test('도구에서 진입해 예시 검색, 대체 분반, 정렬, 20개씩 탐색, 수정과 초기화', async ({page}) => {
   await page.goto('/tools/');
   await page.getByRole('link',{name:'시간표 조합기 열기'}).click();

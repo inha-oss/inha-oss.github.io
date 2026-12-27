@@ -1,6 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import SemesterCatalog from '../../components/SemesterCatalog.astro';
+import CalendarDialog from '../../components/CalendarDialog.astro';
 import '../../styles/timetable.css';
 // Vite embeds the solver so starting a calculation never fetches a worker script.
 Astro.csp?.insertDirective('worker-src blob:');
@@ -46,10 +47,29 @@ Astro.csp?.insertDirective('worker-src blob:');
           <label id="page-range">목록 범위<select id="range"></select></label>
           <p class="hint" id="position" aria-live="polite"></p>
           <p id="verification" hidden>시간 미정 · 검증 미완료</p>
-          <div id="grid"></div>
-          <p class="hint">표는 월~토 1~10교시입니다. 다른 교시와 비동기 수업도 아래에 모두 표시합니다.</p>
-          <ul id="details"></ul>
+          <div class="line compare-controls">
+            <button id="pin" aria-pressed="false">현재 조합 고정</button>
+            <button id="print">시간표 인쇄</button>
+          </div>
+          <div id="difference" aria-live="polite" hidden></div>
+          <div class="schedules">
+            <section id="baseline" hidden>
+              <h3>기준 조합</h3>
+              <p id="baseline-summary"></p>
+              <div id="baseline-grid"></div>
+              <ul id="baseline-details"></ul>
+            </section>
+            <section id="current">
+              <h3>현재 조합</h3>
+              <p id="current-summary"></p>
+              <div id="grid"></div>
+              <ul id="details"></ul>
+            </section>
+          </div>
+          <p class="hint">표는 월~토 1~10교시입니다. 다른 교시와 비동기 수업도 목록에 포함됩니다.</p>
+          <p class="hint screen-only">조합을 고정하면 다른 조합과 비교할 수 있습니다. 조건을 바꾸면 고정이 해제됩니다. 파일에는 현재 조합만 담깁니다.</p>
           <div class="commands"><button id="copy">시간표 복사</button><a class="download" id="file" download="timetable.txt">텍스트 저장</a></div>
+          <button id="calendar">캘린더 파일 만들기</button>
           <textarea readonly id="text" aria-label="조합 텍스트" hidden rows="7"></textarea>
           <p id="copy-status" role="status"></p>
           <p class="hint">이미 복사하거나 저장한 파일은 초기화해도 지워지지 않습니다.</p>
@@ -57,13 +77,14 @@ Astro.csp?.insertDirective('worker-src blob:');
       </section>
       </div>
     </div>
+    <CalendarDialog />
     <dialog id="editor" aria-labelledby="edit-title">
       <form method="dialog" autocomplete="off" id="edit">
         <h2 id="edit-title">과목 추가</h2>
         <div class="subject"><label>과목명<input id="title" maxlength="60" required autofocus /></label>
           <label>학점<input id="credits" inputmode="decimal" value="3" required /></label></div>
         <label class="check"><input id="required" type="checkbox" checked />필수 과목</label>
-        <p class="hint">학점은 0.5 단위입니다. 분반의 모든 수업 시간을 추가하세요. 시작과 끝 교시를 모두 포함합니다.</p>
+        <p class="hint">학점은 0.5 단위입니다. 분반 학점을 비우면 과목 학점을 사용합니다. 시작과 끝 교시를 모두 포함합니다.</p>
         <div id="sections"></div>
         <button type="button" id="more">+ 분반 추가</button>
         <p role="alert" id="edit-error"></p>
@@ -71,7 +92,11 @@ Astro.csp?.insertDirective('worker-src blob:');
       </form>
     </dialog>
     <template id="section-template">
-      <fieldset><div class="line"><label>분반명<input class="section-name" maxlength="24" required /></label><button type="button" class="remove-section">분반 삭제</button></div>
+      <fieldset><div class="line">
+        <label>분반명<input class="section-name" maxlength="24" required /></label>
+        <label>분반 학점<input class="section-units" inputmode="decimal" placeholder="기본값" /></label>
+        <button type="button" class="remove-section">분반 삭제</button>
+      </div>
         <div class="sessions"></div><button type="button" class="more-time">+ 수업 추가</button>
       </fieldset>
     </template>
