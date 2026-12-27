@@ -7,3 +7,12 @@ export const tasks = {
   login: { path: 'test', text: '실제 로그인 대신 저장소의 합성 응답 예시를 보고 오류 상황에서 어떤 안내가 필요한지 제안하세요. 인증 정보나 원본 응답을 올리지 마세요.' },
   android: { path: 'test', text: '가상 수업 한 건을 기준으로 캘린더의 첫 수업과 마지막 수업 날짜를 비교하는 테스트를 제안하세요. APK나 학교 계정은 필요 없습니다.' },
 } satisfies Record<Slug, { path: string; text: string }>;
+
+// Difficulty describes the suggested first task, not eligibility or the whole repository.
+export const pathways = {
+  timetable: { stack: ['Vue', 'Nuxt', 'JavaScript'], level: '기초', field: '화면 점검' },
+  notifier: { stack: ['JavaScript', 'Chrome 확장'], level: '입문', field: '문서 개선' },
+  appreciation: { stack: ['Python', 'Flask', 'SQLite'], level: '입문', field: '문서 개선' },
+  login: { stack: ['Python', 'CLI'], level: '기초', field: '테스트' },
+  android: { stack: ['Java', 'Kotlin', 'Gradle'], level: '응용', field: '테스트' },
+} satisfies Record<Slug, { stack: string[]; level: string; field: string }>;

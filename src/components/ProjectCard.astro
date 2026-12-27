@@ -1,8 +1,10 @@
 ---
 import type { Project } from '../lib/catalog';
 import { presentation } from '../lib/status';
-interface Props { project: Project; detail?: boolean; tool?: boolean }
-const { project, detail = false, tool = false } = Astro.props;
+import { pathways } from '../lib/participation';
+interface Props { project: Project; detail?: boolean; tool?: boolean; browse?: boolean }
+const { project, detail = false, tool = false, browse = false } = Astro.props;
+const { stack, level, field } = pathways[project.slug];
 const { state, title, slug, summary, checkedOn, reviewOn, repository, notice, support } = project;
 const expired = presentation(project, true);
 const path = `/projects/${slug}/`;
@@ -20,6 +22,10 @@ const Title = detail || tool ? 'h2' : 'h3';
   </div>
   <Title>{detail ? '지원 범위' : <a href={path}>{title}</a>}</Title>
   {!detail && <p class="description">{summary}</p>}
+  {(browse || detail) && <div class="traits" data-stack={stack.join('|')} data-level={level} data-field={field}>
+    <p>{stack.join(' · ')}</p>
+    <a class="next" href={`${path}#contribute`}>첫 기여 · {field} · {level}<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>}
   {notice && <p class="warning">{notice}</p>}
   <p class="stale" hidden={!state.expired}>검토 기한이 지났습니다. 최신 정보는 원본에서 확인하세요.</p>
   <small>확인 <time datetime={checkedOn}>{checkedOn}</time> · 검토 기한 <time datetime={reviewOn}>{reviewOn}</time></small>
