@@ -1,0 +1,36 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../lib/projects';
+---
+<Site title="프로젝트" description="인하대 학생들이 만든 도구, 개발 프로젝트와 행사 기록을 검색해 보세요.">
+  <Heading title="프로젝트" category="PROJECTS" intro="지금 쓸 수 있는 도구부터 참고용 코드까지, 이름이나 설명으로 찾아보세요." />
+  <section class="wrap block" id="projects" aria-labelledby="catalog-title">
+    <div class="section-head">
+      <h2 id="catalog-title">공개 프로젝트</h2>
+        <div hidden class="filters" role="group" aria-label="이용 범위">
+          <button aria-pressed="true" data-filter="all">전체</button>
+          <button aria-pressed="false" data-filter="live">바로 사용</button>
+          <button aria-pressed="false" data-filter="work">개발·정비</button>
+          <button aria-pressed="false" data-filter="archive">참고·기록</button>
+        </div>
+      </div>
+      <div class="search" hidden>
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span class="sr">프로젝트 이름과 설명 검색</span>
+          <input type="search" placeholder="프로젝트 이름이나 설명 검색" autocomplete="off" spellcheck="false" aria-controls="project-list">
+        </label>
+        <span role="status"></span>
+      </div>
+      <div class="empty" hidden>
+        <h3>조건에 맞는 프로젝트가 없어요.</h3>
+        <p>검색어를 줄이거나 다른 이용 범위를 선택해 보세요.</p>
+        <button type="button">전체 프로젝트 보기</button>
+      </div>
+      <div class="cards" id="project-list">
+        {projects.map(project => <ProjectCard project={project} />)}
+      </div>
+  </section>
+</Site>

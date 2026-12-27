@@ -1,0 +1,33 @@
+---
+import type { Project } from '../lib/catalog';
+import { presentation } from '../lib/status';
+interface Props { project: Project; detail?: boolean; tool?: boolean }
+const { project, detail = false, tool = false } = Astro.props;
+const { state, title, slug, summary, checkedOn, reviewOn, repository, notice, support } = project;
+const expired = presentation(project, true);
+const path = `/projects/${slug}/`;
+const Title = detail || tool ? 'h2' : 'h3';
+---
+<article data-group={state.group} data-review={reviewOn} data-expired={state.expired ? '' : undefined}
+  data-expired-label={expired.label} data-expired-group={expired.group}>
+  <div class="card-head">
+  {project.slug === 'timetable' && <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>}
+  {project.slug === 'notifier' && <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 14 0c0 6 3 6 3 8H2c0-2 3-2 3-8Zm4 11q3 4 6 0M12 2V1"/></svg>}
+  {project.slug === 'appreciation' && <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 6 6-2 12 5c6-7 14 1 9 7Z"/></svg>}
+  {project.slug === 'login' && <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 6 9 10 8-4 9-10V6ZM8 12l3 3 5-6"/></svg>}
+  {project.slug === 'android' && <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>}
+    <span>{state.label}</span>
+  </div>
+  <Title>{detail ? '지원 범위' : <a href={path}>{title}</a>}</Title>
+  {!detail && <p class="description">{summary}</p>}
+  {notice && <p class="warning">{notice}</p>}
+  <p class="stale" hidden={!state.expired}>검토 기한이 지났습니다. 최신 정보는 원본에서 확인하세요.</p>
+  <small>확인 <time datetime={checkedOn}>{checkedOn}</time> · 검토 기한 <time datetime={reviewOn}>{reviewOn}</time></small>
+  <div class="actions">
+    {state.service && <a class="next" data-service href={state.service}>시간표 만들기 <svg aria-hidden="true"><use href="#external"/></svg></a>}
+    {!detail && <a class="next" href={path}>자세히 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>}
+    {(detail || tool) && <a class="next" href={repository}>코드 저장소 <svg aria-hidden="true"><use href="#external"/></svg></a>}
+    {project.status === 'live' && <a class="next" data-help hidden={!!state.service} href={support ?? '/support/'}>이용 도움말</a>}
+  </div>
+</article>
+<script src="../features/projects.ts"></script>

@@ -1,0 +1,11 @@
+---
+interface Props { title: string; intro: string; category: string }
+const { title, intro, category } = Astro.props;
+---
+<div class="band">
+  <div class="wrap block heading">
+    <p class="kicker" lang="en">{category}</p>
+    <h1>{title}</h1>
+    <p class="summary">{intro}</p>
+  </div>
+</div>

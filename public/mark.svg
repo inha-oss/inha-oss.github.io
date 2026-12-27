@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-labelledby="title">
+  <title id="title">INHA OSS · 이음</title>
+  <path d="M10 9v23c0-14 20-5 20-19" fill="none" stroke="#235CEF" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="10" cy="8" r="6.5" fill="#235CEF"/>
+  <circle cx="10" cy="32" r="6.5" fill="#235CEF"/>
+  <circle cx="30" cy="11" r="6.5" fill="#13BAAB"/>
+</svg>

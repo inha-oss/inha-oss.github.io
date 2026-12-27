@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "INHA OSS 공개 콘텐츠 메타데이터 제안 v1",
+  "type": "object",
+  "required": ["kind", "slug", "title", "summary", "checkedOn", "reviewOn"],
+  "properties": {
+    "kind": { "enum": ["project", "news", "event"] },
+    "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string", "$ref": "#/$defs/text", "maxLength": 80 },
+    "summary": { "type": "string", "$ref": "#/$defs/text", "maxLength": 120 },
+    "checkedOn": { "type": "string", "format": "date" },
+    "reviewOn": { "type": "string", "format": "date" }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": { "const": "project" },
+        "status": { "enum": ["live", "maintenance", "development", "reference", "read-only"] },
+        "repository": { "type": "string", "pattern": "^https://github\\.com/inha-oss/[a-zA-Z0-9][a-zA-Z0-9._-]*$" },
+        "service": { "$ref": "#/$defs/link" },
+        "availability": { "enum": ["ok", "degraded", "down"] },
+        "notice": { "type": "string", "$ref": "#/$defs/text", "maxLength": 120 },
+        "support": { "$ref": "#/$defs/link" }
+      },
+      "required": ["status", "repository"],
+      "if": { "properties": { "status": { "const": "live" } } },
+      "then": { "required": ["service"] },
+      "else": { "not": { "anyOf": [{ "required": ["service"] }, { "required": ["availability"] }] } },
+      "allOf": [
+        {
+          "if": {
+            "required": ["availability"],
+            "properties": { "availability": { "enum": ["degraded", "down"] } }
+          },
+          "then": { "required": ["notice", "support"] },
+          "else": { "not": { "anyOf": [{ "required": ["notice"] }, { "required": ["support"] }] } }
+        }
+      ]
+    },
+    {
+      "properties": {
+        "kind": { "const": "news" },
+        "origin": { "enum": ["community", "external"] },
+        "publishedOn": { "type": "string", "format": "date" },
+        "source": { "$ref": "#/$defs/link" }
+      },
+      "required": ["origin", "publishedOn"],
+      "if": { "properties": { "origin": { "const": "external" } } },
+      "then": { "required": ["source"] }
+    },
+    {
+      "properties": {
+        "kind": { "const": "event" },
+        "startAt": { "$ref": "#/$defs/kst" },
+        "endAt": { "$ref": "#/$defs/kst" },
+        "cancelled": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/link" }
+      },
+      "required": ["startAt", "endAt", "cancelled"]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "link": { "type": "string", "format": "uri", "pattern": "^https://[a-zA-Z0-9.-]+(/[^\\s]*)?$" },
+    "kst": { "type": "string", "format": "date-time", "pattern": "T[0-9]{2}:[0-9]{2}:[0-9]{2}\\+09:00$" }
+  }
+}

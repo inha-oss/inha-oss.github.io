@@ -1,0 +1,84 @@
+import { test, expect } from "@playwright/test";
+
+const pages = ["/", "/about/", "/projects/", "/projects/timetable/", "/tools/", "/join/", "/support/", "/docs/", "/education/"];
+const menu = [["소개", "/about/"], ["프로젝트", "/projects/"], ["도구", "/tools/"], ["참여", "/join/"], ["배움터", "/education/"], ["자료실", "/docs/"], ["도움받기", "/support/"]];
+const external = (href: string | null) => href?.startsWith('https://github.com/inha-oss/.github/');
+
+for (const path of pages) test(`${path} 200, h1 하나, 내부 메뉴 7개`, async ({ page }) => {
+  expect((await page.goto(path))?.status()).toBe(200);
+  await expect(page.locator("main#main h1")).toHaveCount(1);
+  const links = page.locator("header nav#links a");
+  await expect(links).toHaveText(menu.map(([t]) => t));
+  for (const [i, [, href]] of menu.entries()) await expect(links.nth(i)).toHaveAttribute("href", href);
+});
+
+test("없는 주소는 HTTP 404와 홈 링크", async ({ page }) => {
+  expect((await page.goto("/no-such-page-404/"))?.status()).toBe(404);
+  await expect(page.locator("main#main h1")).toHaveCount(1);
+  await expect(page.locator('main#main a[href="/"]').first()).toBeVisible();
+});
+
+test("모바일 메뉴는 760px 이하만, Escape로 닫고 초점 복귀", async ({ page }) => {
+  await page.setViewportSize({ width: 761, height: 800 });
+  await page.goto("/");
+  const btn = page.locator("#menu"), first = page.locator("header nav#links a").first();
+  await expect(btn).toBeHidden();
+  await page.setViewportSize({ width: 760, height: 800 });
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-expanded", "true");
+  await expect(first).toBeVisible();
+  await first.focus();
+  await page.keyboard.press("Escape");
+  await expect(btn).toHaveAttribute("aria-expanded", "false");
+  await expect(btn).toBeFocused();
+  await expect(first).toBeHidden();
+});
+
+test("테마 버튼은 aria-pressed를 전환", async ({ page }) => {
+  await page.goto("/");
+  const theme = page.locator("#theme");
+  const before = await theme.getAttribute("aria-pressed");
+  expect(["true", "false"]).toContain(before);
+  await theme.click();
+  await expect(theme).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
+});
+
+test("/support/ 정책 문서 외부 링크 세 개가 서로 다름", async ({ page }) => {
+  await page.goto("/support/");
+  const hrefs: (string | null)[] = [];
+  for (const f of ["SECURITY.md", "CODE_OF_CONDUCT.md", "SUPPORT.md"]) {
+    const a = page.locator(`main#main a[href*="/${f}"]`).first();
+    await expect(a).toBeAttached();
+    hrefs.push(await a.getAttribute("href"));
+  }
+  expect(hrefs.every((h) => external(h))).toBe(true);
+  expect(new Set(hrefs).size).toBe(3);
+});
+
+test("/join/ 초대 요청 양식 외부 링크", async ({ page }) => {
+  await page.goto("/join/");
+  const a = page.locator('main#main a[href*="template=join.yml"]').first();
+  await expect(a).toBeAttached();
+  expect(external(await a.getAttribute("href"))).toBe(true);
+});
+
+test.describe("JS 끈 모바일", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  test("메뉴 전부와 프로젝트 카드 다섯 개 표시", async ({ page }) => {
+    await page.goto("/projects/");
+    await expect(page.locator("header nav#links a")).toHaveCount(7);
+    for (const a of await page.locator("header nav#links a").all()) await expect(a).toBeVisible();
+    await expect(page.locator(".cards article")).toHaveCount(5);
+    for (const c of await page.locator(".cards article").all()) await expect(c).toBeVisible();
+  });
+});
+
+for (const width of [320, 390, 760, 761, 1023, 1024]) test(`${width}px 가로 넘침 없음`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  for (const path of pages) {
+    await page.goto(path);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw, path).toBeLessThanOrEqual(cw);
+  }
+});
