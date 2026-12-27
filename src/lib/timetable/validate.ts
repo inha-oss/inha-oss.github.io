@@ -32,6 +32,7 @@ export function invalidField(job: Job): string | undefined {
       if (!section.sessions.length) return `${key}.sessions`;
       for (const [k, slot] of section.sessions.entries()) {
         const location = `${key}.sessions.${k}`;
+        if ('web' in slot && (slot.kind !== 'tbd' || !natural(slot.web!))) return `${location}.web`;
         if (slot.kind === 'fixed') {
           if (!natural(slot.day) || !slot.day || slot.day > 6) return `${location}.day`;
           if (!natural(slot.start) || !slot.start) return `${location}.start`;
