@@ -10,8 +10,9 @@ const phases = Array.from(document.querySelectorAll<HTMLElement>('[data-phase]')
   node, start: Date.parse(node.dataset.start!), end: Date.parse(node.dataset.end!),
   cancelled: node.hasAttribute('data-cancelled'),
 }));
-const reviews = Array.from(document.querySelectorAll<HTMLElement>('[data-review]'), node => ({
-  node, deadline: Date.parse(`${node.dataset.review}T00:00:00+09:00`) + 86_400_000,
+const reviews = Array.from(document.querySelectorAll<HTMLElement>('[data-review], [data-export]'), node => ({
+  node, download: node.hasAttribute('data-export'),
+  deadline: Date.parse(`${node.dataset.review ?? node.dataset.export}T00:00:00+09:00`) + 86_400_000,
 }));
 let timer: number | undefined;
 function refresh() {
@@ -23,9 +24,9 @@ function refresh() {
     if (node.textContent !== phase.label) node.textContent = phase.label;
     next = Math.min(next, phase.next);
   }
-  for (const { node, deadline } of reviews) {
-    node.hidden = now < deadline;
-    if (node.hidden) next = Math.min(next, deadline);
+  for (const { node, deadline, download } of reviews) {
+    node.hidden = download ? now >= deadline : now < deadline;
+    if (now < deadline) next = Math.min(next, deadline);
   }
   filter?.();
   // Long intervals otherwise overflow the browser's signed 32-bit timeout.

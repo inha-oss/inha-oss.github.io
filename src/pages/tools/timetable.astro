@@ -12,7 +12,7 @@ Astro.csp?.insertDirective('worker-src blob:');
       <div class="wrap heading planner-head">
         <p class="kicker" lang="en">TIMETABLE LAB</p>
         <h1>시간표 조합기</h1>
-        <p>강의 파일을 열거나 과목을 직접 입력하세요. 자료는 이 탭에서만 처리하며 새로고침하면 사라집니다.</p>
+        <p>강의 파일과 과목은 이 탭에서만 처리합니다. 선택한 경우에만 학점 범위를 브라우저에 기억합니다.</p>
         <p>학교 실시간 조회와 수강신청은 지원하지 않습니다. <a href="/tools/">기존 시간표 서비스 안내</a></p>
       </div>
     </div>
@@ -29,6 +29,9 @@ Astro.csp?.insertDirective('worker-src blob:');
         <div id="courses"></div>
         <div class="range"><label>최소 학점<input id="min" inputmode="decimal" autocomplete="off" value="0" /></label>
           <label>최대 학점<input id="max" inputmode="decimal" autocomplete="off" value="21" /></label></div>
+        <label class="check"><input id="remember-range" type="checkbox" autocomplete="off" />이 기기에 학점 범위 기억</label>
+        <p class="hint">공용 기기에서는 선택하지 마세요. 선택 해제나 초기화로 저장한 두 숫자를 삭제합니다.</p>
+        <p class="hint" id="range-status" role="status"></p>
         <details id="exclusions">
           <summary>제외할 시간 <span id="block-count"></span></summary>
           <p class="hint">고정 온라인 수업도 제외합니다. 미정·비동기 수업은 남습니다.</p>
@@ -62,6 +65,11 @@ Astro.csp?.insertDirective('worker-src blob:');
               <option value="campus">등교일 적게</option>
             </optgroup>
             <option value="days">수업일 적은 순</option><option value="credits">학점 높은 순</option><option value="periods">고정 교시 적은 순</option>
+            <optgroup label="기존 생성기 기준">
+              <option value="ascending">학점 낮은 순</option>
+              <option value="minutes">수업 시간 짧은 순 (분)</option>
+              <option value="longest">최장 연강 짧은 순 (분)</option>
+            </optgroup>
           </select>
         </div>
         <p role="status" id="status"></p><p id="conflict" hidden></p>

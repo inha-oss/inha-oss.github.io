@@ -14,9 +14,13 @@ button { padding: 0; background: transparent; border: 0; font: inherit; letter-s
 button, nav a, .bar a, footer a, .next, aside a, .resources a { min-height: 44px; }
 a { color: var(--primary); text-underline-offset: .23em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-[tabindex="-1"]:focus { outline: none; }
+main:focus { outline: none; }
+:target:not(main):focus-visible { outline-offset: 5px; }
 .skip { position: absolute; left: 1rem; top: -10rem; padding: 10px; background: var(--paper); z-index: 1; }
 .skip:focus { top: 1rem; }
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
 .sprites, .sr { position: absolute; }
 .sr { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

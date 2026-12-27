@@ -15,7 +15,7 @@ export interface Plan {
 export class BackupError extends Error {}
 export const fileLimit = 8 * 1024 * 1024;
 const format = 'inha-oss/timetable-v1';
-const orders = ['original','days','credits','periods','campus','gaps','streak'];
+const orders = ['original','days','credits','periods','campus','gaps','streak','ascending','minutes','longest'];
 function check(ok: unknown, message = '백업의 과목·분반·교시 또는 조건이 올바르지 않습니다.'): asserts ok {
   if (!ok) throw new BackupError(message);
 }

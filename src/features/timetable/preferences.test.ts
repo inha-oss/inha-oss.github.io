@@ -3,16 +3,30 @@ import { metrics, comparePreference, type FixedSlot } from './ranking';
 import { exclude, wholeDay } from './blocks';
 import { examples, forWorker } from './model';
 import { backup, parsePlan, BackupError, type Plan } from './backup';
+import { decodeRange } from './credits';
 
 const slot = (day:number,start:number,end:number,online=false): FixedSlot => ({kind:'fixed',day,start,end,online});
 const plan = (): Plan => ({subjects:examples(),minUnits:3,maxUnits:38,blocks:[],order:'gaps',sample:true});
 
+it('손상된 학점 범위와 역전·소수·문자·추가 필드를 무시한다', () => {
+  for (const text of [null, 'bad', 'null', '[0,1,2]', '[2,1]', '["1",2]', '[0,1.2]', '[-1,2]', '[1,1e30]']) {
+    expect(decodeRange(text)).toBeNull();
+  }
+  expect(decodeRange('[13,39]')).toEqual([13,39]);
+});
+
 describe('선호 조건과 제외 시간',()=>{
   it('대면 수업만 등교일로 세고 고정 온라인 연강과 요일 경계, 격자 밖 공강을 구분한다',()=>{
     expect(metrics([slot(6,11,12,true),slot(1,4,6),slot(1,1,3,true),slot(6,15,16,true),slot(2,7,8)]))
-      .toEqual({days:3,periods:12,campus:2,streak:6,gaps:2});
-    expect(metrics([])).toEqual({days:0,periods:0,campus:0,streak:0,gaps:0});
+      .toEqual({days:3,periods:12,campus:2,streak:6,gaps:2,minutes:285,longest:150});
+    expect(metrics([])).toEqual({days:0,periods:0,campus:0,streak:0,gaps:0,minutes:0,longest:0});
     expect(metrics([slot(6,1,1),slot(6,999999,1000000)])).toMatchObject({gaps:999997,streak:2});
+  });
+  it('기존 분 단위로 같은 분반의 붙은 교시를 합치고 30교시 뒤는 빼되 교시 수는 유지한다', () => {
+    const a = slot(2,1,1), b = slot(2,2,3), c = slot(2,4,4);
+    const owners = new Map([[a,'A'],[b,'A'],[c,'B']]);
+    expect(metrics([b,c,a,slot(6,29,32),slot(6,33,34)], owners))
+      .toMatchObject({minutes:135,longest:90,periods:10,streak:6});
   });
   it.each(['campus','gaps','streak'] as const)('미정 제외 우선, %s, 학점, 최초 생성 순서로 추천한다', by=>{
     const row = {original:1,gaps:1,campus:2,streak:3,credits:6,unknown:false};

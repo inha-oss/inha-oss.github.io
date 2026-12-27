@@ -3,12 +3,14 @@ import lessons from '../content/lessons.json';
 import { guideSections } from './guideSections';
 import { projects } from './projects';
 import { updates } from './updates';
-import { tasks } from './participation';
+import { pathways, tasks } from './participation';
+import { plans } from './plans';
 
 // Only public destinations are indexed. Links lead to local context, not service or application URLs.
 export const directory = [
   ...projects.map(p => ({ group: '프로젝트', title: p.title, description: p.summary,
-    href: `/projects/${p.slug}/`, fields: [p.repository.split('/').at(-1)!, ...p.paragraphs, tasks[p.slug].text] })),
+    href: `/projects/${p.slug}/`, fields: [p.repository.split('/').at(-1)!, ...p.paragraphs, tasks[p.slug].text,
+      ...pathways[p.slug].stack, pathways[p.slug].level, pathways[p.slug].field] })),
   { group: '도구', title: '시간표 조합기', description: '강의 파일 또는 직접 입력으로 분반을 비교하고 시간표를 저장하세요.',
     href: '/tools/timetable/', fields: ['캘린더 iCalendar ICS PNG JSON 학점 즐겨찾기 초성 이수 구분'] },
   { group: '도구', title: '학생 도구', description: '기존 시간표 생성기와 학교 수강신청 사이트의 차이를 확인하세요.',
@@ -17,6 +19,8 @@ export const directory = [
     title: p.title, description: p.summary, href: p.href, fields: [p.publisher, p.date.slice(0, 10), ...p.paragraphs] })),
   ...lessons.map(l => ({ group: '배움터', title: l.title, description: `${l.track} · ${l.duration} 실습`,
     href: `/education/#${l.id}`, fields: l.steps })),
+  ...plans.map(p => ({ group: '문서', title: `${p.number} · ${p.title}`, description: `검토용 · 미시행 · ${p.part} ${p.topic}`,
+    href: `/docs/#plan-${p.file}`, fields: [p.question, '자료실 계획안'] })),
   ...Object.entries(guides).flatMap(([slug, guide]) => guideSections(guide.items).map(item => ({
     group: slug === 'education' ? '배움터' : '문서', title: item.title, description: `${guide.title} · ${item.label}`,
     href: `/${slug}/#${item.id}`, fields: [item.text],

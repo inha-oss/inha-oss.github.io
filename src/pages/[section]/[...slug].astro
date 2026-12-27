@@ -7,6 +7,7 @@ import EventCalendar from '../../components/EventCalendar.astro';
 import { indexUpdate } from '../../lib/discovery';
 import { lastEventDay } from '../../lib/schedule';
 import { updates } from '../../lib/updates';
+import { canExport } from '../../lib/eventFile';
 import type { Post, Section } from '../../lib/bulletin';
 
 export function getStaticPaths() {
@@ -38,6 +39,22 @@ const intro = post?.summary ?? (news
         <UpdateMeta post={post} />
         {post.paragraphs.map(paragraph => <p>{paragraph}</p>)}
         {post.source && <a class="next" href={post.source} rel="external noreferrer">{post.sourceLabel} <svg aria-hidden="true"><use href="#external"/></svg></a>}
+        {post.kind === 'event' && (
+          <section class="schedule">
+            <h2>일정 확인</h2>
+            {'commemoratedOn' in post ? <p>기념일 기록입니다. 실제 행사 시간이 확인되지 않아 일정 파일을 제공하지 않습니다.</p> :
+              post.cancelled ? <p>취소된 일정입니다. 이미 저장했다면 캘린더에서도 직접 삭제하세요.</p> :
+              !post.available ? <p>원문을 확인할 수 없어 일정 파일을 제공하지 않습니다.</p> :
+              <>
+                <p>한국 시각 기준 {new Date(post.startAt.slice(0, 10)).toLocaleDateString('ko-KR', {weekday:'long', timeZone:'UTC'})} 시작 · 총 {(Date.parse(post.endAt) - Date.parse(post.startAt)) / 60000}분입니다. 참가 신청이나 자동 갱신은 되지 않습니다.</p>
+                {canExport(post) && <div data-export={post.reviewOn}>
+                  <a class="next" href={`/calendar/${post.slug}.ics`} download={`${post.slug}.ics`}>캘린더 파일 저장 (.ics)</a>
+                  <p>이미 가져온 파일은 중복될 수 있습니다. 날짜와 주최 측 공지를 먼저 확인하세요.</p>
+                </div>}
+                <p data-review={post.reviewOn} hidden={!post.expired}>검토 기한이 지나 일정 파일 제공을 중단했습니다.</p>
+              </>}
+          </section>
+        )}
         <div class="actions">
           <a class="next" href={`/${section}/`}>{news ? '공지' : '행사'} 목록</a>
           <a class="next" href="/support/">도움받기</a>
@@ -102,6 +119,9 @@ const intro = post?.summary ?? (news
   h2 a:hover, h2 a:focus-visible { color: var(--primary); text-decoration: underline; }
   .source-link { position: relative; margin-top: 10px; }
   .detail { max-width: 50rem; padding-block: 32px; }
+  .schedule { background: var(--sky); margin-top: 20px; padding: 18px 24px; border-radius: var(--radius); }
+  .detail .schedule h2 { margin-top: 0; }
+  .detail .schedule p { margin: 8px 0; font-size: 1rem; line-height: 1.65; }
   .detail p { font-size: 1.08rem; color: var(--ink); line-height: 1.85; margin: 24px 0; }
   .actions { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
   .note { font-size: .9rem; margin-top: 16px; }

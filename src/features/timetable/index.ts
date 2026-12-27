@@ -9,6 +9,7 @@ import { clearResults, present } from './results';
 import { resetFavorites } from './views';
 import { exclude, setupBlocks } from './blocks';
 import { setupBackup } from './transfer';
+import { setupRange } from './credits';
 
 const runner = new Runner(() => new Solver());
 const courses = get('#courses');
@@ -142,7 +143,7 @@ function reset() {
   select('#order').selectedIndex = 0;
   render();
 }
-button('#reset').onclick = () => { reset(); add.focus(); };
+button('#reset').onclick = () => { reset(); forgetRange(); add.focus(); };
 button('#print').onclick = () => window.print();
 window.addEventListener('pagehide', () => {
   get<HTMLDialogElement>('#editor').close();
@@ -184,5 +185,6 @@ generate.onclick = () => {
   });
 };
 reset();
+const forgetRange = setupRange(min, max, input('#remember-range'), get('#range-status'));
 get('#desk').hidden = false;
 get('#unavailable').hidden = true;

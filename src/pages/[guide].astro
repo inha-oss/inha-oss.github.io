@@ -3,6 +3,7 @@ import Site from '../layouts/Site.astro';
 import Heading from '../components/Heading.astro';
 import guides from '../content/guides.json';
 import Practice from '../components/Practice.astro';
+import Plans from '../components/Plans.astro';
 import { guideSections } from '../lib/guideSections';
 import { projects } from '../lib/projects';
 
@@ -27,6 +28,7 @@ const sections = guideSections(content.items);
   <div class="wrap block guide">
     <aside aria-label="이 페이지에서">
       <strong>이 페이지에서</strong>
+      {Astro.params.guide === 'docs' && <a class="next" href="#plans">공개 계획안 찾아보기</a>}
       {sections.map(item => <a href={`#${item.id}`}>{item.title}</a>)}
     </aside>
     <div>
@@ -39,6 +41,7 @@ const sections = guideSections(content.items);
       ))}
     </div>
   </div>
+  {Astro.params.guide === 'docs' && <Plans />}
 </Site>
 <style>
   .start { margin-top: 36px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); }

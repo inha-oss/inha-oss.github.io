@@ -63,10 +63,12 @@ export function clearResults(message: string) {
 
 export function present(result: Result, subjects: Subject[]) {
   const index = new Map<string, Selected>();
+  const owners = new Map<FixedSlot, string>();
   subjects.forEach((subject, i) => subject.sections.forEach(section => {
     const label = subject.code ? `${subject.name} ${subject.code}-${section.name}` : `${subject.name} ${section.name}분반`;
     const credits = (section.creditUnits ?? subject.creditUnits) / 2;
     index.set(section.sectionKey, { term:subject.term, section, ordinal:i, label, credits });
+    for (const slot of section.sessions) if (slot.kind === 'fixed') owners.set(slot, section.sectionKey);
   }));
   const { combinations, conflict } = result;
   const limitation = result.type === 'limited' ? (result.reason === 'attempts' ? '100만 회 탐색 한도' : '5,000개 표시 한도') : '';
@@ -92,7 +94,7 @@ export function present(result: Result, subjects: Subject[]) {
       credits += item.credits;
       for (const slot of item.section.sessions) if (slot.kind === 'fixed') fixed.push(slot);
     }
-    return { combo, original, credits, unknown:!!combo.unverifiedKeys.length, ...metrics(fixed) };
+    return { combo, original, credits, unknown:!!combo.unverifiedKeys.length, ...metrics(fixed, owners) };
   }
   const rows = combinations.map(summarize);
   let pinned: Snapshot | undefined;
@@ -151,7 +153,9 @@ export function present(result: Result, subjects: Subject[]) {
     get('#verification').hidden = !combo.unverifiedKeys.length;
     const items = combo.sectionKeys.map(key => index.get(key)!);
     const heading = summary(rows[n],items);
-    const detail = `등교 ${campus}일 · 공강 ${gaps}교시 · 최장 연강 ${streak}교시`;
+    const detail = order.value === 'minutes' || order.value === 'longest'
+      ? `기존 기준 · 수업 ${rows[n].minutes}분 · 최장 연강 ${rows[n].longest}분`
+      : `등교 ${campus}일 · 공강 ${gaps}교시 · 최장 연강 ${streak}교시`;
     current = {items,credits,days,periods,summary:[heading,detail].join('\n')};
     get('#current-summary').textContent = current.summary;
     compare();
@@ -186,13 +190,18 @@ export function present(result: Result, subjects: Subject[]) {
     };
   }
   function sort() {
-    const by = order.value as 'credits' | 'days' | 'periods' | 'original' | 'gaps' | 'streak' | 'campus';
+    const by = order.value as 'credits' | 'ascending' | 'minutes' | 'longest' | 'days' | 'periods' | 'original' | 'gaps' | 'streak' | 'campus';
     const recommend = by === 'gaps' || by === 'streak' || by === 'campus';
-    preference.hidden = !recommend;
+    const timed = by === 'minutes' || by === 'longest';
+    preference.hidden = !recommend && !timed;
+    if (timed) preference.textContent = '기존 생성기와 같이 1~30교시만 계산합니다. 교시당 30분에서 같은 분반의 연속 구간마다 15분을 뺍니다. 미정·비동기 수업은 0분으로 계산합니다.';
     if (recommend) {
       rows.sort((a,b) => comparePreference(a,b,by));
       preference.textContent = '표시된 결과 중 시간 미정이 없는 조합을 먼저 추천하고, 동점이면 학점이 높은 순입니다. 등교일은 대면 수업만, 공강·연강은 온라인 포함 고정 수업으로 계산합니다.';
-    } else rows.sort((a,b) => (by === 'credits' ? b.credits - a.credits : a[by] - b[by]) || a.original - b.original);
+    } else {
+      const key = by === 'ascending' ? 'credits' : by;
+      rows.sort((a,b) => (by === 'credits' ? b.credits - a.credits : a[key] - b[key]) || a.original - b.original);
+    }
     show(0);
   }
   pin.onclick = () => {
