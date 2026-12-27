@@ -16,9 +16,12 @@ interface News extends Base {
 interface Event extends Base {
   kind: 'event'; startAt: string; endAt: string; cancelled: boolean; source?: string;
 }
+interface Commemoration extends Base {
+  kind: 'event'; commemoratedOn: string; source: string;
+}
 const ajv = new Ajv2020({ strictRequired: false });
 addFormats(ajv);
-const valid = ajv.compile<ProjectMeta | News | Event>(schema);
+const valid = ajv.compile<ProjectMeta | News | Event | Commemoration>(schema);
 
 export function parseManuscript(filename: string, markdown: string, today: string) {
   const match = /^---\r?\n([\s\S]+?)\r?\n---\r?\n([\s\S]+)$/.exec(markdown);

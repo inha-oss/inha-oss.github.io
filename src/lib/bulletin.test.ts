@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBulletin } from './bulletin';
-import { eventPhase } from './schedule';
+import { eventPhase, lastEventDay, monthDays, shiftMonth } from './schedule';
+import { indexUpdate, matchesUpdate, queryTerms } from './discovery';
 
 const day = '2026-03-08';
 const base = { slug: 'one', title: '안내', summary: '읽어보기', checkedOn: '2026-03-06', reviewOn: day };
@@ -36,6 +37,32 @@ describe('원고별 공개 판정', () => {
     expect(() => buildBulletin({ 'news/one.md': one }, {}, day)).toThrow(/미등록/);
     expect(() => buildBulletin({ 'news/one.md': one, 'more/news/one.md': one }, { 'news/one': review }, day)).toThrow(/중복/);
   });
+});
+
+it('본문과 발행처를 나눠 검색하고 서로 다른 필드를 이어 붙여 찾지 않는다', () => {
+  const index = indexUpdate(['미융마루', '카페 공지', 'INHA OSS']);
+  expect(matchesUpdate(index, queryTerms('  ＩＮＨＡoss    카페공지  '.normalize('NFD')))).toBe(true);
+  expect(matchesUpdate(index, queryTerms('마루카페'))).toBe(false);
+});
+
+it('보존 기록에는 확인일 이전 기념일과 출처가 필요하며 실제 일정과 혼용하지 않는다', () => {
+  const record = { ...base, kind: 'event', commemoratedOn: '2023-05-15', source };
+  const build = (fields: object) => buildBulletin({ 'events/one.md': manuscript({ ...record, ...fields }) },
+    { 'events/one': review }, day);
+  expect(build({}).events[0].date).toBe('2023-05-15');
+  for (const fields of [{ commemoratedOn: base.checkedOn }, { source: undefined }, { startAt: event.startAt }, event]) {
+    expect(() => build(fields)).toThrow();
+  }
+});
+
+it('달력은 일요일부터 시작하며 윤일과 해가 바뀌는 경계를 지킨다', () => {
+  const weeks = monthDays('2024-02');
+  expect(weeks[0]).toEqual(['', '', '', '', '2024-02-01', '2024-02-02', '2024-02-03']);
+  expect(weeks[4].slice(4)).toEqual(['2024-02-29', '', '']);
+  expect(shiftMonth('2024-01', -1)).toBe('2023-12');
+  expect(shiftMonth('2023-12', 1)).toBe('2024-01');
+  expect(lastEventDay('2024-03-01T00:00:00+09:00')).toBe('2024-02-29');
+  expect(lastEventDay('2024-03-01T00:00:01+09:00')).toBe('2024-03-01');
 });
 
 describe('한국 시각 행사', () => {

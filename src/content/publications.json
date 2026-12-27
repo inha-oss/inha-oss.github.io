@@ -15,6 +15,12 @@
     "url": "https://blog.github.com/news-insights/product-news/introducing-github-skills/",
     "available": true
   },
+  "events/teachers-day": {
+    "publisher": "INHA OSS",
+    "url": "https://github.com/inha-oss/inha-professor-appreciation/blob/archive/2023-teachers-day/README.md",
+    "sourceLabel": "보존 저장소에서 행사 설명 읽기",
+    "available": true
+  },
   "events/git-workshop": {
     "publisher": "GDGoC INHA",
     "url": "https://gdg.community.dev/events/details/google-gdg-on-campus-inha-university-incheon-south-korea-presents-gdgoc-inha-github-teuggang/",
