@@ -35,6 +35,29 @@ test("모바일 메뉴는 760px 이하만, Escape로 닫고 초점 복귀", asyn
   await expect(first).toBeHidden();
 });
 
+test("모바일 메뉴 첫·끝 이동, 바깥 닫기, 화면 확대 시 현재 섹션으로 초점 복귀", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/events/teachers-day/");
+  const button = page.locator("#menu");
+  const nav = page.locator("#links");
+  await button.press("ArrowUp");
+  await expect(nav.getByText("도움받기")).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(nav.getByText("소개")).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#theme")).toBeFocused();
+  await expect(nav).toBeHidden();
+  await button.click();
+  await page.locator("h1").click();
+  await expect(nav).toBeHidden();
+  await button.press("ArrowDown");
+  await expect(nav.getByText("소개")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await expect(nav.getByText("소식")).toBeFocused();
+});
+
 test("테마 버튼은 aria-pressed를 전환", async ({ page }) => {
   await page.goto("/");
   const theme = page.locator("#theme");

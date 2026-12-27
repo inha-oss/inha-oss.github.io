@@ -35,13 +35,24 @@ function updateLayout() {
   menu.hidden = !narrow.matches;
   toggleMenu(false);
   if (narrow.matches && inMenu) menu.focus();
-  if (!narrow.matches && onButton) links.querySelector('a')!.focus();
+  if (!narrow.matches && onButton) (links.querySelector<HTMLElement>('[aria-current]') ?? links.querySelector('a')!).focus();
 }
 
 root.classList.add('enhanced');
 updateLayout();
 narrow.addEventListener('change', updateLayout);
 menu.addEventListener('click', () => toggleMenu(links.hidden));
+menu.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  event.preventDefault();
+  toggleMenu(true);
+  links.querySelector<HTMLElement>(event.key === 'ArrowDown' ? 'a:first-child' : 'a:last-child')!.focus();
+});
+links.addEventListener('keydown', event => {
+  if (!narrow.matches || (event.key !== 'Home' && event.key !== 'End')) return;
+  event.preventDefault();
+  links.querySelector<HTMLElement>(event.key === 'Home' ? 'a:first-child' : 'a:last-child')!.focus();
+});
 links.addEventListener('click', event => {
   if (event.target instanceof Element && event.target.closest('a')) toggleMenu(false);
 });
@@ -51,6 +62,9 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
-document.addEventListener('focusin', event => {
-  if (event.target instanceof Element && !event.target.closest('header')) toggleMenu(false);
-});
+function dismissOutside(event: Event) {
+  if (links.hidden || !narrow.matches || !(event.target instanceof Node)) return;
+  if (!menu.contains(event.target) && !links.contains(event.target)) toggleMenu(false);
+}
+document.addEventListener('focusin', dismissOutside);
+document.addEventListener('click', dismissOutside);

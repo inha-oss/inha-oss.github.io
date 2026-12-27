@@ -10,12 +10,13 @@ function entry(section: string, filename: string, markdown: string, today: strin
   }
   if ((raw.source ?? null) !== review.url || !review.publisher.trim()) throw new Error(`출처 불일치: ${filename}`);
   if (raw.kind === 'news' && raw.publishedOn > today) throw new Error(`미래 발행일: ${filename}`);
-  if (raw.kind === 'event' && !(Date.parse(raw.startAt) < Date.parse(raw.endAt))) throw new Error(`기간 오류: ${filename}`);
+  if ('startAt' in raw && !(Date.parse(raw.startAt) < Date.parse(raw.endAt))) throw new Error(`기간 오류: ${filename}`);
+  if ('commemoratedOn' in raw && raw.commemoratedOn >= raw.checkedOn) throw new Error(`지난 기념일만 허용: ${filename}`);
   return {
     ...raw, publisher: review.publisher, available: review.available,
     source: review.available ? raw.source : undefined,
     sourceLabel: review.sourceLabel ?? `${review.publisher} 원문 보기`,
-    date: raw.kind === 'news' ? raw.publishedOn : raw.startAt,
+    date: raw.kind === 'news' ? raw.publishedOn : 'commemoratedOn' in raw ? raw.commemoratedOn : raw.startAt,
     href: `/${section}/${raw.slug}/`, expired: today > raw.reviewOn,
   };
 }

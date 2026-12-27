@@ -57,6 +57,14 @@
         "source": { "$ref": "#/$defs/link" }
       },
       "required": ["startAt", "endAt", "cancelled"]
+    },
+    {
+      "properties": {
+        "kind": { "const": "event" },
+        "commemoratedOn": { "type": "string", "format": "date" },
+        "source": { "$ref": "#/$defs/link" }
+      },
+      "required": ["commemoratedOn", "source"]
     }
   ],
   "unevaluatedProperties": false,

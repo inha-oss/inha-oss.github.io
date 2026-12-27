@@ -2,6 +2,10 @@
 import Site from '../../layouts/Site.astro';
 import Heading from '../../components/Heading.astro';
 import UpdateMeta from '../../components/UpdateMeta.astro';
+import UpdateFilters from '../../components/UpdateFilters.astro';
+import EventCalendar from '../../components/EventCalendar.astro';
+import { indexUpdate } from '../../lib/discovery';
+import { lastEventDay } from '../../lib/schedule';
 import { updates } from '../../lib/updates';
 import type { Post, Section } from '../../lib/bulletin';
 
@@ -40,23 +44,35 @@ const intro = post?.summary ?? (news
         </div>
       </div>
     ) : updates[section].length ? (
-      <ul>
-        {updates[section].map(item => (
-          <li>
-            <div class="stamp" aria-hidden="true"><b>{item.date.slice(5, 10).replace('-', '.')}</b>{item.date.slice(0, 4)}</div>
-            <div>
-              <UpdateMeta post={item} />
-              <h2><a href={item.href}>{item.title}<svg aria-hidden="true"><use href="#arrow"/></svg></a></h2>
-              <p>{item.summary}</p>
-              {item.kind === 'news' && item.origin === 'community' && item.source && (
-                <a class="next source-link" href={item.source} rel="external noreferrer">
-                  {item.sourceLabel} <svg aria-hidden="true"><use href="#external"/></svg>
-                </a>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <>
+        <UpdateFilters news={news} posts={updates[section]} />
+        <div class:list={{ agenda: !news }}>
+          {!news && <EventCalendar />}
+          <div>
+            <p hidden id="no-matches" class="empty">조건에 맞는 {news ? '소식이' : '행사가'} 없어요. 검색어나 선택한 조건을 바꿔 보세요.</p>
+            <ul id="post-list">
+              {updates[section].map(item => (
+                <li data-index={indexUpdate([item.title, item.summary, item.publisher, ...item.paragraphs])}
+                    data-publisher={item.publisher}
+                    data-first={!news ? item.date.slice(0, 10) : undefined}
+                    data-last={'endAt' in item ? lastEventDay(item.endAt) : !news ? item.date : undefined}>
+                  <div class="stamp" aria-hidden="true"><b>{item.date.slice(5, 10).replace('-', '.')}</b>{item.date.slice(0, 4)}</div>
+                  <div>
+                    <UpdateMeta post={item} />
+                    <h2><a href={item.href}>{item.title}<svg aria-hidden="true"><use href="#arrow"/></svg></a></h2>
+                    <p>{item.summary}</p>
+                    {item.kind === 'news' && item.origin === 'community' && item.source && (
+                      <a class="next source-link" href={item.source} rel="external noreferrer">
+                        {item.sourceLabel} <svg aria-hidden="true"><use href="#external"/></svg>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </>
     ) : <p class="empty">아직 게시한 {news ? '공지가' : '행사가'} 없습니다.</p>}
     {!news && <p class="note">행사 상태는 기기 시계 기준입니다. 변경 사항은 주최 측 안내를 확인하세요.</p>}
   </div>
@@ -71,6 +87,11 @@ const intro = post?.summary ?? (news
   .tabs span { font-size: .8125rem; padding: 1px 8px; background: var(--sky); border-radius: 24px; }
   ul { padding: 0; margin: 0; list-style: none; }
   li { display: flex; align-items: center; gap: clamp(24px, 4vw, 58px); border-bottom: 1px solid var(--line); padding: 32px 0; position: relative; }
+  .agenda:has(section:not([hidden])) { display: grid; align-items: start; grid-template-columns: minmax(22rem, 35%) minmax(0, 1fr); gap: 32px; margin-top: 12px; }
+  .agenda li { gap: 22px; padding: 24px 0; }
+  .agenda li:first-child { padding-top: 8px; }
+  @media (max-width: 1060px) { .agenda .stamp { display: none; } }
+  @media (max-width: 850px) { .agenda:has(section:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
   .stamp { display: grid; flex: none; white-space: nowrap; text-align: center; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
   .stamp b { font-size: 1.65rem; color: var(--ink); }
   h2 { font-size: clamp(1.28rem, 2vw, 1.6rem); margin: 14px 0 8px; }

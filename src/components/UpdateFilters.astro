@@ -1,0 +1,41 @@
+---
+import type { Post } from '../lib/bulletin';
+interface Props { news: boolean; posts: Post[] }
+const { news, posts } = Astro.props;
+const filters = news ? ['전체', '커뮤니티 공지', '외부 소식'] : ['전체', '예정', '진행 중', '종료', '취소'];
+---
+<div id="discovery" hidden>
+  <div class="search">
+    <label>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span class="sr">{news ? '공지·외부 소식 검색' : '행사 검색'}</span>
+      <input type="search" autocomplete="off" spellcheck="false" aria-controls="post-list" placeholder={news ? '제목, 본문, 발행처 검색' : '제목, 본문, 주최자 검색'} />
+    </label>
+    {news && <select aria-label="발행처" aria-controls="post-list">
+      <option value="">모든 발행처</option>
+      {[...new Set(posts.map(item => item.publisher))].map(name => <option>{name}</option>)}
+    </select>}
+    <div class="filters" role="group" aria-label={news ? '소식 유형' : '행사 상태'}>
+      {filters.map((text, i) => <button aria-controls="post-list" aria-pressed={i === 0 ? 'true' : 'false'}>{text}</button>)}
+    </div>
+  </div>
+  <div class="result">
+    <span role="status" aria-atomic="true"></span>
+    <button id="clear-search">조건 초기화</button>
+  </div>
+</div>
+<style>
+  .search { margin: 24px 0 12px; justify-content: start; }
+  .search label { flex: 1 1 18rem; min-width: 0; }
+  select { font: inherit; color: inherit; background: var(--paper); min-height: 46px; max-width: 100%; border: 1px solid var(--line); padding: 0 14px; border-radius: var(--control); }
+  .filters { margin-left: auto; display: flex; }
+  .filters button { padding-inline: 12px; }
+  .result { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .9375rem; }
+  #clear-search { color: var(--primary); font-weight: 700; flex: none; text-decoration: underline; text-underline-offset: .22em; }
+  @media (max-width: 930px) {
+    .filters { width: 100%; margin-left: 0; }
+    .search { margin-block: 18px 4px; gap: 8px; }
+    .filters button { padding-inline: 9px; }
+  }
+  @media (max-width: 520px) { select { width: 100%; } }
+</style>
