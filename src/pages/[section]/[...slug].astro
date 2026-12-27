@@ -33,7 +33,7 @@ const intro = post?.summary ?? (news
       <div class="detail reading">
         <UpdateMeta post={post} />
         {post.paragraphs.map(paragraph => <p>{paragraph}</p>)}
-        {post.source && <a class="next" href={post.source}>{post.publisher} 원문 보기 <svg aria-hidden="true"><use href="#external"/></svg></a>}
+        {post.source && <a class="next" href={post.source} rel="external noreferrer">{post.sourceLabel} <svg aria-hidden="true"><use href="#external"/></svg></a>}
         <div class="actions">
           <a class="next" href={`/${section}/`}>{news ? '공지' : '행사'} 목록</a>
           <a class="next" href="/support/">도움받기</a>
@@ -48,6 +48,11 @@ const intro = post?.summary ?? (news
               <UpdateMeta post={item} />
               <h2><a href={item.href}>{item.title}<svg aria-hidden="true"><use href="#arrow"/></svg></a></h2>
               <p>{item.summary}</p>
+              {item.kind === 'news' && item.origin === 'community' && item.source && (
+                <a class="next source-link" href={item.source} rel="external noreferrer">
+                  {item.sourceLabel} <svg aria-hidden="true"><use href="#external"/></svg>
+                </a>
+              )}
             </div>
           </li>
         ))}
@@ -74,6 +79,7 @@ const intro = post?.summary ?? (news
   h2 svg { position: absolute; top: calc(50% - .5em); right: 6px; color: var(--primary); }
   li > div:last-child { padding-right: 48px; }
   h2 a:hover, h2 a:focus-visible { color: var(--primary); text-decoration: underline; }
+  .source-link { position: relative; margin-top: 10px; }
   .detail { max-width: 50rem; padding-block: 32px; }
   .detail p { font-size: 1.08rem; color: var(--ink); line-height: 1.85; margin: 24px 0; }
   .actions { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
