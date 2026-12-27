@@ -1,12 +1,14 @@
 ---
 import '../styles/tokens.css';
 import '../styles/site.css';
+import { updatesHref } from '../lib/updates';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const menu = [
   ['소개', '/about/'], ['프로젝트', '/projects/'], ['도구', '/tools/'], ['참여', '/join/'],
-  ['배움터', '/education/'], ['자료실', '/docs/'], ['도움받기', '/support/'],
+  ['배움터', '/education/'], ...(updatesHref ? [['소식', updatesHref]] : []),
+  ['자료실', '/docs/'], ['도움받기', '/support/'],
 ];
 ---
 <!doctype html>
@@ -36,7 +38,8 @@ const menu = [
       </button>
       <nav id="links" aria-label="주요 메뉴">
         {menu.map(([label, href]) => (
-          <a href={href} aria-current={Astro.url.pathname === href ? "page" : Astro.url.pathname.startsWith(href) ? "location" : undefined}>{label}</a>
+          <a href={href} aria-current={Astro.url.pathname === href ? "page" :
+            Astro.url.pathname.startsWith(href) || (href === updatesHref && Astro.url.pathname.startsWith('/events/')) ? "location" : undefined}>{label}</a>
         ))}
       </nav>
       <div class="utilities">

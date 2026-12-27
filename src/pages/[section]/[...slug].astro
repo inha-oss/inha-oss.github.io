@@ -1,0 +1,88 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+import UpdateMeta from '../../components/UpdateMeta.astro';
+import { updates } from '../../lib/updates';
+import type { Post, Section } from '../../lib/bulletin';
+
+export function getStaticPaths() {
+  return (['news', 'events'] as const).flatMap(section => [
+    { params: { section, slug: undefined }, props: { section } },
+    ...updates[section].map(post => ({ params: { section, slug: post.slug }, props: { section, post } })),
+  ]);
+}
+interface Props { section: Section; post?: Post }
+const { section, post } = Astro.props;
+const news = section === 'news';
+const title = post?.title ?? (news ? '커뮤니티 소식' : '행사');
+const intro = post?.summary ?? (news
+  ? 'INHA OSS의 공지와 외부에서 발행한 소식을 구분해 전합니다.'
+  : '교내외 개발 커뮤니티의 일정을 한국 시각으로 표시합니다. 신청은 받지 않습니다.');
+---
+<Site title={title} description={intro}>
+  <Heading title={title} category={news ? 'NEWS' : 'EVENTS'} intro={intro} />
+  <div class="wrap board">
+    <nav class="tabs" aria-label="소식 분류">
+      {(['news', 'events'] as const).map(key => (key === section || updates[key].length > 0) && (
+        <a href={`/${key}/`} aria-current={key !== section ? undefined : post ? 'location' : 'page'}>
+          {key === 'news' ? '공지' : '행사'} <span aria-hidden="true">{updates[key].length}</span>
+        </a>
+      ))}
+    </nav>
+    {post ? (
+      <div class="detail reading">
+        <UpdateMeta post={post} />
+        {post.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+        {post.source && <a class="next" href={post.source}>{post.publisher} 원문 보기 <svg aria-hidden="true"><use href="#external"/></svg></a>}
+        <div class="actions">
+          <a class="next" href={`/${section}/`}>{news ? '공지' : '행사'} 목록</a>
+          <a class="next" href="/support/">도움받기</a>
+        </div>
+      </div>
+    ) : updates[section].length ? (
+      <ul>
+        {updates[section].map(item => (
+          <li>
+            <div class="stamp" aria-hidden="true"><b>{item.date.slice(5, 10).replace('-', '.')}</b>{item.date.slice(0, 4)}</div>
+            <div>
+              <UpdateMeta post={item} />
+              <h2><a href={item.href}>{item.title}<svg aria-hidden="true"><use href="#arrow"/></svg></a></h2>
+              <p>{item.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty">아직 게시한 {news ? '공지가' : '행사가'} 없습니다.</p>}
+    {!news && <p class="note">행사 상태는 기기 시계 기준입니다. 변경 사항은 주최 측 안내를 확인하세요.</p>}
+  </div>
+</Site>
+<script src="../../features/updates.ts"></script>
+
+<style>
+  .board { padding-block: 24px 48px; }
+  .tabs { gap: 28px; border-bottom: 1px solid var(--line); flex-basis: auto; }
+  .tabs a { display: flex; gap: 8px; align-items: center; color: var(--muted); font-weight: 700; padding: 10px 4px 14px; text-decoration: none; border-bottom: 3px solid transparent; }
+  .tabs a[aria-current], .tabs a:hover { color: var(--primary); border-bottom-color: currentColor; }
+  .tabs span { font-size: .8125rem; padding: 1px 8px; background: var(--sky); border-radius: 24px; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: clamp(24px, 4vw, 58px); border-bottom: 1px solid var(--line); padding: 32px 0; position: relative; }
+  .stamp { display: grid; flex: none; white-space: nowrap; text-align: center; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  .stamp b { font-size: 1.65rem; color: var(--ink); }
+  h2 { font-size: clamp(1.28rem, 2vw, 1.6rem); margin: 14px 0 8px; }
+  h2 a { color: inherit; text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  h2 svg { position: absolute; top: calc(50% - .5em); right: 6px; color: var(--primary); }
+  li > div:last-child { padding-right: 48px; }
+  h2 a:hover, h2 a:focus-visible { color: var(--primary); text-decoration: underline; }
+  .detail { max-width: 50rem; padding-block: 32px; }
+  .detail p { font-size: 1.08rem; color: var(--ink); line-height: 1.85; margin: 24px 0; }
+  .actions { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .note { font-size: .9rem; margin-top: 16px; }
+  .empty { margin: 28px 0; }
+  @media (max-width: 760px) {
+    .board { padding-block: 12px 24px; }
+    .stamp, h2 svg { display: none; }
+    li > div:last-child { padding: 0; }
+    li { padding: 24px 0; }
+  }
+</style>
