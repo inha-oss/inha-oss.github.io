@@ -49,8 +49,10 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
 
   function refresh() {
     const subjects = current();
-    const locked = subjects.some(c => c.code);
-    terms.disabled = button('#open-import').disabled = button('#try-search').disabled = locked;
+    const term = subjects.find(c => c.term)?.term;
+    const locked = !!term && catalogs.size > 0;
+    terms.disabled = button('#open-import').disabled = locked;
+    button('#try-search').disabled = locked || (!!term && term !== demo.term);
     get('#locked').hidden = !locked;
     message.textContent = '';
     for (const row of list.children) {
@@ -138,6 +140,8 @@ export function setupCatalog(current: () => Subject[], add: (course: Offering, s
       const files = await readFiles(input('#files').files!);
       if (ticket !== version || !dialog.open) return;
       const catalog = parseCatalog(files, meta, koreanDate());
+      const restored = current().find(c => c.term)?.term;
+      if (restored && restored !== term) throw new CatalogError(`복원한 과목과 같은 ${restored} 자료만 추가할 수 있습니다.`);
       const previous = catalogs.get(term);
       if (previous && previous.date > catalog.date) throw new CatalogError('현재 학기 자료보다 오래된 파일입니다. 기존 목록을 유지합니다.');
       dialog.close();

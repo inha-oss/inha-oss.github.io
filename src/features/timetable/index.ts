@@ -6,6 +6,8 @@ import { creditRange, examples, forWorker, normalize, describe, subjectName, typ
 import { setupCatalog } from './catalog';
 import { button, get, input, node, select } from './dom';
 import { clearResults, present } from './results';
+import { exclude, setupBlocks } from './blocks';
+import { setupBackup } from './transfer';
 
 const runner = new Runner(() => new Solver());
 const courses = get('#courses');
@@ -109,11 +111,29 @@ sample.onclick = () => {
   generate.focus();
 };
 cancel.onclick = () => { discard('계산을 취소했습니다. 입력한 과목은 그대로입니다.'); generate.focus(); };
+const blocks = setupBlocks(() => discard());
+const clearBackup = setupBackup(() => ({
+  subjects, minUnits:creditUnits(min.value), maxUnits:creditUnits(max.value),
+  blocks:blocks.current(), order:select('#order').value, sample:!get('#sample-note').hidden,
+}), plan => {
+  reset();
+  subjects = plan.subjects;
+  serial = subjects.length;
+  min.value = String(plan.minUnits / 2);
+  max.value = String(plan.maxUnits / 2);
+  blocks.set(plan.blocks);
+  select('#order').value = plan.order;
+  get('#sample-note').hidden = !plan.sample;
+  render();
+  get('#status').textContent = '백업을 복원했습니다. 과목과 조건을 확인하고 시간표를 다시 생성하세요.';
+});
 function reset() {
   discard();
   subjects = [];
   serial = 0;
   catalog.reset();
+  clearBackup();
+  blocks.set([]);
   min.value = '0';
   max.value = '21';
   find.value = '';
@@ -143,10 +163,17 @@ generate.onclick = () => {
     filter();
     return reject(`${subjects[empty].name}에서 분반을 하나 이상 선택하세요.`, courses.children[empty].querySelectorAll('input')[1]);
   }
+  const available = exclude(list, blocks.current());
+  const blocked = available.find(c => !c.sections.length);
+  if (blocked || !available.length) {
+    const course = subjects.find(s => s.courseKey === blocked?.courseKey);
+    get<HTMLDetailsElement>('#exclusions').open = true;
+    return reject(`${course ? subjectName(course) + ' 필수 과목의' : '선택한'} 모든 분반이 제외 시간과 겹칩니다.`, button('#block-add'));
+  }
   clearResults('조합을 계산하고 있습니다.');
   busy(true);
   cancel.focus();
-  runner.start({ courses: list, minUnits, maxUnits }, reply => {
+  runner.start({ courses: available, minUnits, maxUnits }, reply => {
     busy(false);
     if (reply.type === 'error') {
       clearResults(reply.code === 'invalid' ? '입력한 분반과 학점을 확인해 주세요.' : '계산을 시작할 수 없습니다. 브라우저 설정을 확인하거나 기존 시간표 서비스를 이용하세요.');

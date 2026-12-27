@@ -66,6 +66,28 @@ test('분반별 학점으로 계산하고 고정 조합이 아닌 현재 조합�
   expect(requests).toEqual([]);
 });
 
+test('선택한 과목만 복원한 뒤 같은 학기 강의 파일을 다시 열 수 있다',async ({page})=>{
+  await load(page,data);
+  await page.locator('#query').fill('LAB101');
+  await page.locator('#offerings button').click();
+  const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#save-plan').click()]);
+  const path = await download.path();
+  expect(await readFile(path,'utf8')).not.toMatch(/그림|테스트 제공처|테스트공학과|비공개문구|미사용비고/);
+  await page.locator('#backup-file').setInputFiles(path);
+  await page.locator('#restore-apply').click();
+  await expect(page.locator('#terms option')).toHaveCount(0);
+  await page.locator('#catalog summary').click();
+  await load(page,data,'2학기');
+  await expect(page.locator('#load-error')).toContainText('2025학년도 1학기');
+  await page.locator('#close-import').click();
+  await load(page,data);
+  await page.locator('#query').fill('LAB101');
+  await expect(page.locator('#offerings button')).toBeDisabled();
+  await page.locator('#query').fill('그림');
+  await page.locator('#offerings button').click();
+  await expect(page.locator('#courses fieldset')).toHaveCount(2);
+});
+
 test('기기 내 검색, 분반 선택, 웹 코드 충돌, 내보내기, 전체 초기화', async ({page,context})=>{
   const requests:string[] = [], logs:string[] = [];
   // A blob: worker resolves entirely inside Chrome. No HTTP(S) request is allowed, even to our own origin.
