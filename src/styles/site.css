@@ -137,10 +137,10 @@ nav a:hover, .github:hover, footer a:hover, article a:hover, .resources a:hover,
   .brand img { width: 32px; height: 32px; }
   .bar { min-height: 68px; gap: 8px; flex-wrap: wrap; padding-block: 10px; }
   .utilities { gap: 12px; }
-  nav { flex-basis: 100%; order: 3; gap: 6px 24px; }
+  header nav { flex-basis: 100%; order: 3; gap: 6px 24px; }
   .enhanced .utilities { margin: 0; }
   .enhanced #menu { margin-left: auto; }
-  .enhanced nav { flex-direction: column; align-items: stretch; gap: 0; }
+  .enhanced header nav { flex-direction: column; align-items: stretch; gap: 0; }
   .intro, .cards, .resources { grid-template-columns: 1fr; }
   .intro { gap: 16px; padding-block: 38px 8px; }
   .hero::before { background: linear-gradient(var(--sky) 48%, transparent); }

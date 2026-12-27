@@ -4,6 +4,8 @@ import { gzipSync } from 'node:zlib';
 
 const root = new URL('../dist/', import.meta.url);
 const files = new Set();
+const reviews = JSON.parse(readFileSync(new URL('../src/content/publications.json', import.meta.url), 'utf8'));
+const sources = new Set(Object.values(reviews).filter(r => r.available && r.url).map(r => r.url));
 function collect(dir) {
   for (const name of readdirSync(dir)) {
     const entry = join(dir, name);
@@ -20,6 +22,7 @@ function collect(dir) {
 }
 collect('dist');
 const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
+for (const key of Object.keys(reviews)) required.push(`${key}/index.html`, `${key.split('/')[0]}/index.html`);
 for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
 const home = new Set(['index.html']);
 const html = new Map();
@@ -32,7 +35,7 @@ for (const [path, text] of html) {
     const url = new URL(value, base);
     if (url.origin !== base.origin || /^\/inha-sugang-timetable-generator\//.test(url.pathname)) {
       if (attr !== 'href' || url.protocol !== 'https:' || url.username || url.password ||
-          !['github.com', 'inha-oss.github.io', 'sugang.inha.ac.kr'].includes(url.host)) {
+          (!['github.com', 'inha-oss.github.io', 'sugang.inha.ac.kr'].includes(url.host) && !sources.has(url.href))) {
         throw new Error(`외부 자산 또는 미허용 주소: ${path}`);
       }
       continue;

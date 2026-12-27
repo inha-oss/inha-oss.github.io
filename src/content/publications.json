@@ -1,0 +1,17 @@
+{
+  "news/site-launch": {
+    "publisher": "INHA OSS",
+    "url": null,
+    "available": true
+  },
+  "news/github-skills": {
+    "publisher": "GitHub Blog",
+    "url": "https://blog.github.com/news-insights/product-news/introducing-github-skills/",
+    "available": true
+  },
+  "events/git-workshop": {
+    "publisher": "GDGoC INHA",
+    "url": "https://gdg.community.dev/events/details/google-gdg-on-campus-inha-university-incheon-south-korea-presents-gdgoc-inha-github-teuggang/",
+    "available": true
+  }
+}

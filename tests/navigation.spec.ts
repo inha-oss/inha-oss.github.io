@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-const pages = ["/", "/about/", "/projects/", "/projects/timetable/", "/tools/", "/join/", "/support/", "/docs/", "/education/"];
-const menu = [["소개", "/about/"], ["프로젝트", "/projects/"], ["도구", "/tools/"], ["참여", "/join/"], ["배움터", "/education/"], ["자료실", "/docs/"], ["도움받기", "/support/"]];
+const menu = [["소개", "/about/"], ["프로젝트", "/projects/"], ["도구", "/tools/"], ["참여", "/join/"], ["배움터", "/education/"], ["소식", "/news/"], ["자료실", "/docs/"], ["도움받기", "/support/"]];
+const pages = ["/", ...menu.map(([, href]) => href), "/projects/timetable/", "/events/", "/events/git-workshop/", "/news/site-launch/", "/news/github-skills/"];
 const external = (href: string | null) => href?.startsWith('https://github.com/inha-oss/.github/');
 
-for (const path of pages) test(`${path} 200, h1 하나, 내부 메뉴 7개`, async ({ page }) => {
+for (const path of pages) test(`${path} 200, h1 하나, 주요 메뉴 연결`, async ({ page }) => {
   expect((await page.goto(path))?.status()).toBe(200);
   await expect(page.locator("main#main h1")).toHaveCount(1);
   const links = page.locator("header nav#links a");
@@ -67,7 +67,7 @@ test.describe("JS 끈 모바일", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   test("메뉴 전부와 프로젝트 카드 다섯 개 표시", async ({ page }) => {
     await page.goto("/projects/");
-    await expect(page.locator("header nav#links a")).toHaveCount(7);
+    await expect(page.locator("header nav#links a")).toHaveText(menu.map(([label]) => label));
     for (const a of await page.locator("header nav#links a").all()) await expect(a).toBeVisible();
     await expect(page.locator(".cards article")).toHaveCount(5);
     for (const c of await page.locator(".cards article").all()) await expect(c).toBeVisible();

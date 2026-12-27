@@ -1,0 +1,39 @@
+---
+import type { Post } from '../lib/bulletin';
+interface Props { post: Post }
+const { post } = Astro.props;
+const clock = (value: string) => value.endsWith(':00+09:00') ? value.slice(11, 16) : value.slice(11, 19);
+---
+<div class="facts">
+  {post.kind === 'news' ? (
+    <>
+      <strong class:list={{ external: post.origin === 'external' }}>{post.origin === 'community' ? '커뮤니티 공지' : '외부 소식'}</strong>
+      <span>{post.publisher}</span>
+      <span>발행 <time datetime={post.publishedOn}>{post.publishedOn}</time></span>
+    </>
+  ) : (
+    <>
+      <strong data-phase data-start={post.startAt} data-end={post.endAt} data-cancelled={post.cancelled ? 'yes' : undefined} aria-live="polite">
+        {post.cancelled ? '취소' : post.endAt.slice(0, 10) < post.checkedOn ? '종료' : '행사 일정'}
+      </strong>
+      <span>주최 {post.publisher}</span>
+      <span class="period">
+        <time datetime={post.startAt}>{post.startAt.slice(0, 10)} {clock(post.startAt)}</time> –
+        <time datetime={post.endAt}>{post.startAt.slice(0, 10) !== post.endAt.slice(0, 10) && post.endAt.slice(0, 10)} {clock(post.endAt)}</time> (한국 시각)
+      </span>
+    </>
+  )}
+  <span>확인 <time datetime={post.checkedOn}>{post.checkedOn}</time></span>
+  <span>검토 기한 <time datetime={post.reviewOn}>{post.reviewOn}</time></span>
+  {!post.available && <strong class="warn">원문 확인 불가</strong>}
+  <strong class="warn" data-review={post.reviewOn} hidden={!post.expired}>재확인 필요</strong>
+</div>
+<style>
+  .facts { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; color: var(--muted); font-size: .875rem; }
+  strong { font-size: .8125rem; border-radius: 24px; background: var(--wash); color: var(--primary); padding: 4px 12px; }
+  .external { background: var(--mint); color: var(--accent); }
+  [data-phase] { background: var(--lilac); color: var(--violet); }
+  .warn, [data-cancelled] { background: var(--sand); color: var(--amber); }
+  time { white-space: nowrap; }
+  @media (max-width: 760px) { .period { width: 100%; } .facts { gap: 6px 12px; } }
+</style>
