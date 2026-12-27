@@ -3,6 +3,7 @@ import Site from '../layouts/Site.astro';
 import Heading from '../components/Heading.astro';
 import guides from '../content/guides.json';
 import Practice from '../components/Practice.astro';
+import Collaboration from '../components/Collaboration.astro';
 import Plans from '../components/Plans.astro';
 import { guideSections } from '../lib/guideSections';
 import { projects } from '../lib/projects';
@@ -22,13 +23,16 @@ const sections = guideSections(content.items);
       <p>처음이라면 <a href="/education/#practice">5~10분 실습</a>부터 해 보세요. 관심 있는 프로젝트를 고르면 구체적인 할 일과 제안할 곳을 볼 수 있습니다.</p>
       <div class="actions">
         {projects.map(p => <a class="next" href={`/projects/${p.slug}/#contribute`}>{p.title} <svg aria-hidden="true"><use href="#arrow"/></svg></a>)}
+        <a class="next" href="#collaboration">스터디·멘토링·협업 제안</a>
       </div>
     </section>
   )}
+  {Astro.params.guide === 'join' && <Collaboration />}
   <div class="wrap block guide">
     <aside aria-label="이 페이지에서">
       <strong>이 페이지에서</strong>
       {Astro.params.guide === 'docs' && <a class="next" href="#plans">공개 계획안 찾아보기</a>}
+      {Astro.params.guide === 'docs' && <a href="/changes/">릴리스 노트와 전환 점검</a>}
       {sections.map(item => <a href={`#${item.id}`}>{item.title}</a>)}
     </aside>
     <div>

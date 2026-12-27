@@ -47,6 +47,16 @@ nav { gap: clamp(16px, 2vw, 32px); flex-wrap: wrap; }
 .github { gap: 5px; }
 .icon { width: 44px; justify-content: center; border: 1px solid var(--line); border-radius: 50%; }
 .icon svg { width: 21px; height: 21px; }
+.bar .menu-link { display: none; }
+/* Module scripts wait for the complete document. Keep the first paint at the final header height. */
+@media (scripting: enabled) {
+  #theme[hidden] { display: flex !important; visibility: hidden; }
+}
+@media (scripting: enabled) and (max-width: 760px) {
+  html:not(.enhanced) .menu-link { display: flex; margin-left: auto; }
+  html:not(.enhanced) .utilities { margin-left: 0; }
+  html:not(.enhanced) header #links:not(:target) { display: none; }
+}
 .hero {
   position: relative;
   isolation: isolate;

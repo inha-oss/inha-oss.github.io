@@ -1,4 +1,4 @@
-import { koreanDate } from './status';
+import { koreanDate } from './status.ts';
 
 // The end instant is exclusive, including when it falls at midnight KST.
 export function lastEventDay(endAt: string) {

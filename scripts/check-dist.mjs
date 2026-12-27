@@ -1,4 +1,4 @@
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -22,11 +22,12 @@ function collect(dir) {
 }
 collect('dist');
 const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'tools/timetable', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
-required.push('search/index.html', 'favicon.ico', 'share.png', 'sitemap.xml', 'robots.txt');
+required.push('search/index.html', 'changes/index.html', 'favicon.ico', 'share.png', 'sitemap.xml', 'robots.txt');
 for (const key of Object.keys(reviews)) required.push(`${key}/index.html`, `${key.split('/')[0]}/index.html`);
 for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
 const home = new Set(['index.html']);
 const html = new Map();
+const external = process.argv.includes('--links') ? new Set() : null;
 for (const path of files) {
   if (path.endsWith('.html')) html.set(path, readFileSync(new URL(path, root), 'utf8'));
 }
@@ -51,6 +52,7 @@ for (const [path, text] of html) {
           (!['github.com', 'inha-oss.github.io', 'sugang.inha.ac.kr'].includes(url.host) && !sources.has(url.href))) {
         throw new Error(`외부 자산 또는 미허용 주소: ${path}`);
       }
+      external?.add(url.href);
       continue;
     }
     const target = decodeURIComponent(url.pathname.slice(1)) + (url.pathname.endsWith('/') ? 'index.html' : '');
@@ -69,3 +71,11 @@ for (const path of home) {
 }
 if (total > 500_000 || js > 75_000) throw new Error('홈 전송량 예산 초과');
 console.log(`${html.size} HTML pages, links OK · home direct assets gzip ${total} B (external JS ${js} B)`);
+if (external) {
+  const { checkLinks } = await import('./links.ts');
+  const { count, warnings } = await checkLinks(external);
+  const summary = `\n## 외부 주소 ${count}개 · 재확인 ${warnings.length}건\n\n` +
+    warnings.map(w => `- ${w}\n`).join('') + '\n응답만으로 장애나 승인 여부를 판정하지 않습니다. 원문을 직접 대조하세요.\n';
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+}

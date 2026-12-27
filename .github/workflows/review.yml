@@ -1,0 +1,29 @@
+name: Public content review
+on:
+  schedule:
+    - cron: '17 22 * * 1-6' # 화~일 07:17 KST
+    - cron: '17 22 * * 0'   # 월 07:17 KST, 외부 링크 포함
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci
+      - name: 한국 시각 기준 검토 기한과 행사 상태
+        run: npm run --silent review >> "$GITHUB_STEP_SUMMARY"
+      - name: 공개 외부 주소 확인
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 22 * * 0'
+        run: npm run build -- --links

@@ -1,5 +1,8 @@
 import guides from '../content/guides.json';
 import lessons from '../content/lessons.json';
+import examples from '../content/collaboration.json';
+import releases from '../content/releases.json';
+import { development } from './maintenance';
 import { guideSections } from './guideSections';
 import { projects } from './projects';
 import { updates } from './updates';
@@ -11,6 +14,14 @@ export const directory = [
   ...projects.map(p => ({ group: '프로젝트', title: p.title, description: p.summary,
     href: `/projects/${p.slug}/`, fields: [p.repository.split('/').at(-1)!, ...p.paragraphs, tasks[p.slug].text,
       ...pathways[p.slug].stack, pathways[p.slug].level, pathways[p.slug].field] })),
+  ...projects.map(p => ({ group: '문서', title: `${p.title} 개발 환경`, description: development[p.slug].environment,
+    href: `/projects/${p.slug}/#development`, fields: ['설치 검증', development[p.slug].commands] })),
+  ...examples.map(e => ({ group: '문서', title: `${e.type} 제안 예시`, description: e.title,
+    href: `/join/#${e.key}`, fields: ['모집 협업', e.proposal, e.help] })),
+  { group: '문서', title: '홈페이지 변경 이력', description: '정식 배포한 기능과 릴리스 노트',
+    href: '/changes/', fields: releases.map(r => r.title) },
+  { group: '문서', title: '기존 서비스 전환 점검', description: '기존 경로를 유지하는 이유와 보관 전 확인할 조건',
+    href: '/changes/#transition', fields: projects.map(p => p.title) },
   { group: '도구', title: '시간표 조합기', description: '강의 파일 또는 직접 입력으로 분반을 비교하고 시간표를 저장하세요.',
     href: '/tools/timetable/', fields: ['캘린더 iCalendar ICS PNG JSON 학점 즐겨찾기 초성 이수 구분'] },
   { group: '도구', title: '학생 도구', description: '기존 시간표 생성기와 학교 수강신청 사이트의 차이를 확인하세요.',

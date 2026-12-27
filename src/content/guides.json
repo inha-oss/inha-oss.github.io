@@ -138,8 +138,8 @@
       {
         "title": "함께 공부하고 싶다면",
         "text": "함께 실습할 사람을 찾고 싶다면 주제와 진행 방식을 제안하세요. 공개 글에는 연락처를 남기지 말고 GitHub 댓글로 의견을 나누세요.",
-        "label": "협업 제안 양식 열기",
-        "href": "https://github.com/inha-oss/.github/issues/new?template=collaboration.yml"
+        "label": "스터디·멘토링·협업 제안 예시 보기",
+        "href": "/join/#collaboration"
       }
     ]
   },

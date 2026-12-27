@@ -1,0 +1,67 @@
+---
+import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
+import releases from '../content/releases.json';
+import { projects } from '../lib/projects';
+import { transitions } from '../lib/maintenance';
+const title = '홈페이지 변경 이력';
+const intro = '공개한 기능과 실제 배포 기록, 기존 서비스에서 계속 사용해야 할 기능을 확인하세요.';
+const repo = 'https://github.com/inha-oss/inha-oss.github.io';
+const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', dateStyle:'long', timeStyle:'short', hour12:false});
+---
+<Site title={title} description={intro}>
+  <Heading title={title} category="RELEASE NOTES" intro={intro} />
+  <div class="wrap block guide">
+    <aside aria-label="변경 이력에서">
+      <strong>이 페이지에서</strong>
+      <a href="#releases">릴리스 노트</a>
+      <a href="#transition">기존 서비스 전환 점검</a>
+      {projects.map(p => <a href={`#review-${p.slug}`}>{p.title}</a>)}
+    </aside>
+    <div>
+      <section aria-labelledby="releases">
+        <h2 id="releases" tabindex="-1">릴리스 노트</h2>
+        <p>정식 배포에 성공한 변경을 최신순으로 기록합니다. 시각은 배포 작업 종료 기준입니다(한국 시각).</p>
+        <ol>
+          {releases.map(r => <li id={`release-${r.pr}`} tabindex="-1">
+            <time datetime={r.at}>{time.format(new Date(r.at))}</time>
+            <h3>{r.title}</h3><p>{r.note}</p>
+            <div class="actions">
+              <a class="next" href={r.href}>{r.label} <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a class="next" href={`${repo}/pull/${r.pr}`}>PR #{r.pr}</a>
+              <a class="next" href={`${repo}/actions/runs/${r.run}`} aria-label={`PR #${r.pr} 배포 기록`}>배포 기록 <svg aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+          </li>)}
+        </ol>
+      </section>
+      <section aria-labelledby="transition">
+        <h2 id="transition" tabindex="-1">기존 서비스 전환 점검</h2>
+        <p><strong>다섯 저장소 모두 보관 보류입니다.</strong> 기존 주소를 계속 사용하세요. 새 기능을 공개해도 원본의 지원이 끝나거나 삭제가 승인되지는 않습니다. 조직 안내와 이슈 양식은 .github에 남습니다.</p>
+        <p>보관 전에는 마지막 지원 버전, 열린 요청 처리, 예약 작업·저장 자료 정리, 사용자 안내와 독립적인 복구 검증이 필요합니다. 아래 날짜는 원고를 다시 볼 기한이지 서비스 종료일이 아닙니다.</p>
+        <a class="next" href="/docs/#plan-repository-transition">전환 계획안 읽기</a>
+        <ul>
+          {projects.map(p => {
+            const review = transitions[p.slug];
+            return <li id={`review-${p.slug}`} tabindex="-1">
+              <small>{review.owner} · 검토 기한 <time datetime={p.reviewOn}>{p.reviewOn}</time></small>
+              <h3>{p.title}</h3><p>{review.retained}</p><p><strong>보관 전 확인</strong> {review.gate}</p>
+              <a class="next" href={`/projects/${p.slug}/`}>지원 범위와 원본 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            </li>;
+          })}
+        </ul>
+      </section>
+    </div>
+  </div>
+</Site>
+<style>
+  ol, ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: 24px 0 12px; scroll-margin-top: 20px; }
+  li + li { border-top: 1px solid var(--line); }
+  ol li:first-child { background: var(--sky); border-radius: var(--radius); padding: 22px; margin-block: 24px 10px; }
+  ol li:nth-child(2) { border: 0; }
+  h3 { font-size: 1.25rem; margin-top: 8px; }
+  li p { margin-block: 10px; }
+  small, time, .actions a:not(:first-child) { color: var(--muted); font-size: .9375rem; }
+  .actions { gap: 2px 20px; }
+  @media (min-width: 1024px) and (min-height: 560px) { aside { position: sticky; top: 24px; } }
+</style>

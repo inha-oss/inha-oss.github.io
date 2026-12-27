@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const menu = [["소개", "/about/"], ["프로젝트", "/projects/"], ["도구", "/tools/"], ["참여", "/join/"], ["배움터", "/education/"], ["소식", "/news/"], ["자료실", "/docs/"], ["도움받기", "/support/"]];
-const pages = ["/", ...menu.map(([, href]) => href), "/search/", "/projects/timetable/", "/events/", "/events/git-workshop/", "/news/site-launch/", "/news/github-skills/"];
+const pages = ["/", ...menu.map(([, href]) => href), "/search/", "/changes/", "/projects/timetable/", "/events/", "/events/git-workshop/", "/news/site-launch/", "/news/github-skills/"];
 const external = (href: string | null) => href?.startsWith('https://github.com/inha-oss/.github/');
 
 for (const path of pages) test(`${path} 200, h1 하나, 주요 메뉴 연결`, async ({ page }) => {
