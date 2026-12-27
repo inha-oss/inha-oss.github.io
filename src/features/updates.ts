@@ -1,4 +1,10 @@
 import { eventPhase } from '../lib/schedule';
+import { discovery } from './discovery';
+import { koreanDate } from '../lib/status';
+
+const controls = document.querySelector<HTMLElement>('#discovery');
+const filter = controls && discovery(controls);
+const calendar = document.querySelector('#event-calendar');
 
 const phases = Array.from(document.querySelectorAll<HTMLElement>('[data-phase]'), node => ({
   node, start: Date.parse(node.dataset.start!), end: Date.parse(node.dataset.end!),
@@ -11,7 +17,7 @@ let timer: number | undefined;
 function refresh() {
   window.clearTimeout(timer);
   const now = Date.now();
-  let next = Infinity;
+  let next = calendar ? Date.parse(`${koreanDate(new Date(now))}T00:00:00+09:00`) + 86_400_000 : Infinity;
   for (const { node, start, end, cancelled } of phases) {
     const phase = eventPhase(start, end, cancelled, now);
     if (node.textContent !== phase.label) node.textContent = phase.label;
@@ -21,6 +27,7 @@ function refresh() {
     node.hidden = now < deadline;
     if (node.hidden) next = Math.min(next, deadline);
   }
+  filter?.();
   // Long intervals otherwise overflow the browser's signed 32-bit timeout.
   if (Number.isFinite(next)) timer = window.setTimeout(refresh, Math.min(next - now, 2_147_483_647));
 }

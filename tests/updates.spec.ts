@@ -47,8 +47,104 @@ test('열린 탭에서 행사 단계가 시각에 맞춰 바뀐다', async ({ pa
   await expect(main.getByRole('link', { name: /신청/ })).toHaveCount(0);
 });
 
+test('검색어·유형·발행처를 함께 적용하며 검색 중 요청이나 주소 변경 없이 복구한다', async ({ page }) => {
+  await page.goto('/news/', { waitUntil: 'networkidle' });
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  const search = page.getByRole('searchbox');
+  await search.fill('  INHAoss   전체글보기 '.normalize('NFD'));
+  const visible = page.locator('#post-list li:visible');
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('미래융합대학');
+  await page.getByRole('combobox').selectOption({ label: 'GitHub Blog' });
+  await expect(page.getByRole('status')).toContainText('0건');
+  await search.fill('ＧｉｔＨｕｂ');
+  await page.getByRole('button', { name: '커뮤니티 공지' }).click();
+  await expect(page.locator('#no-matches')).toBeVisible();
+  await page.getByRole('button', { name: '외부 소식' }).click();
+  await expect(visible).toContainText('GitHub Skills');
+  await page.getByRole('button', { name: '조건 초기화' }).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(page.getByRole('link', { name: '미융마루 네이버 카페 열기' })).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
+  expect(requests).toEqual([]);
+});
+
+for (const timezoneId of ['Pacific/Honolulu', 'Pacific/Kiritimati']) {
+  test.describe(timezoneId, () => {
+    test.use({ timezoneId });
+    test('한국 자정·시작·종료에 달력과 선택된 상태 필터가 함께 바뀐다', async ({ page }) => {
+      await page.clock.install({ time: new Date('2025-03-19T23:58:00+09:00') });
+      await page.clock.pauseAt(new Date('2025-03-19T23:59:59+09:00'));
+      await page.goto('/events/');
+      const today = page.locator('td[aria-current=date]');
+      await expect(today).toHaveText('19');
+      await page.clock.fastForward(1000);
+      await expect(today).toHaveText('20');
+      const button = page.getByRole('button', { name: /3월 20일 행사/ });
+      await button.press('Enter');
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      const workshop = page.getByRole('link', { name: /GitHub 협업 특강/ });
+      await page.getByRole('button', { name: '예정' }).click();
+      await expect(workshop).toBeVisible();
+      await page.clock.fastForward('18:30:00');
+      await expect(workshop).toBeHidden();
+      await page.getByRole('button', { name: '진행 중' }).click();
+      await expect(workshop).toBeVisible();
+      await page.clock.fastForward('01:30:00');
+      await expect(workshop).toBeHidden();
+      await page.getByRole('button', { name: '종료' }).click();
+      await expect(workshop).toBeVisible();
+      await page.getByRole('button', { name: '취소', exact: true }).click();
+      await expect(workshop).toBeHidden();
+    });
+  });
+}
+
+test('기념일 기록은 기기 시각과 무관하게 종료 상태이며 월과 일 선택을 해제할 수 있다', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2022-12-31T15:00:00Z'));
+  await page.goto('/events/');
+  await page.getByRole('button', { name: '이번 달' }).click();
+  await expect(page.getByRole('status')).toContainText('2023-01');
+  await page.getByRole('button', { name: '이전 달' }).click();
+  await expect(page.getByRole('status')).toContainText('2022-12');
+  await page.getByRole('button', { name: '다음 달' }).click();
+  await expect(page.locator('#no-matches')).toBeVisible();
+  await page.getByRole('combobox').selectOption('2023-05');
+  const day = page.getByRole('button', { name: /5월 15일 행사/ });
+  await day.click();
+  await expect(page.getByRole('status')).toContainText('2023-05-15');
+  await expect(page.locator('#post-list li:visible')).toContainText('종료');
+  await page.getByRole('button', { name: '예정' }).click();
+  await expect(page.locator('#no-matches')).toBeVisible();
+  await page.getByRole('button', { name: '전체 기간' }).click();
+  await expect(day).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#post-list li:visible')).toContainText('협업 특강');
+  await page.getByRole('button', { name: '조건 초기화' }).click();
+  await page.getByRole('searchbox').fill('감사');
+  await page.getByRole('link', { name: /스승의 날/ }).click();
+  await expect(page.locator('.facts')).toContainText('기념일 2023-05-15');
+  await expect(page.locator('.facts')).not.toContainText('00:00');
+});
+
 test.describe('JavaScript 없이', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('프로젝트에서 종료 안내와 안전한 참여 절차를 입력 없이 읽는다', async ({ page }) => {
+    await page.goto('/projects/appreciation/');
+    await page.getByRole('link', { name: /접수 종료 안내/ }).click();
+    await expect(page.locator('main')).toContainText('메시지 접수는 모두 끝났습니다');
+    await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /보존 저장소/ })).toHaveAttribute('href',
+      'https://github.com/inha-oss/inha-professor-appreciation/blob/archive/2023-teachers-day/README.md');
+    await page.goto('/projects/login/');
+    await page.getByRole('link', { name: /학교 로그인 없이/ }).click();
+    await expect(page).toHaveURL('/join/#eligibility');
+    await expect(page.locator('#eligibility')).toContainText('조직 초대는 재학 확인이나 저장소 쓰기 권한을 뜻하지 않습니다');
+    await expect(page.locator('#safe-check')).toContainText('학교 비밀번호, 인증번호, 쿠키');
+    await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
+  });
 
   test('확장 설치 없이 소식 목록과 안내에서 같은 외부 카페로 이동하며 미리 요청하지 않는다',async ({page})=>{
     const external: string[] = [];

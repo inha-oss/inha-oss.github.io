@@ -1,0 +1,38 @@
+<section hidden id="event-calendar" aria-label="월간 행사 달력">
+  <div class="month">
+    <button data-shift="-1" aria-label="이전 달"><svg aria-hidden="true"><use href="#arrow" /></svg></button>
+    <h2 aria-live="polite"></h2>
+    <button data-shift="1" aria-label="다음 달"><svg aria-hidden="true"><use href="#arrow" /></svg></button>
+  </div>
+  <table>
+    <caption class="sr"></caption>
+    <thead><tr>{[...'일월화수목금토'].map(day => <th scope="col">{day}</th>)}</tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>밑줄 친 날짜를 선택하면 그날의 행사만 보여요. 한국 시각 기준입니다.</p>
+  <div class="jump">
+    <select aria-label="행사가 있는 달로 이동"><option value="">행사가 있는 달</option></select>
+    <button id="this-month">이번 달</button>
+    <button id="all-dates">전체 기간</button>
+  </div>
+</section>
+<style>
+  section { background: var(--sky); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .month, .jump { display: flex; justify-content: space-between; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .month h2 { font-size: 1.24rem; }
+  .month button { display: grid; place-items: center; width: 44px; border-radius: 50%; color: var(--primary); }
+  [data-shift="-1"] svg { transform: rotate(180deg); }
+  table { width: 100%; table-layout: fixed; border-spacing: 0 3px; text-align: center; font-variant-numeric: tabular-nums; }
+  th, p { font-size: .875rem; color: var(--muted); }
+  th { height: 36px; }
+  tbody :global(td) { padding: 0; height: 44px; }
+  tbody :global(button) { width: 100%; background: var(--wash); border-radius: 10px; font-weight: 800; text-decoration: underline; text-underline-offset: .22em; color: var(--primary); }
+  tbody :global([aria-current]) { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: 10px; }
+  button:hover { background: var(--wash); }
+  tbody :global(button[aria-pressed="true"]) { background: var(--primary); color: var(--on-primary); outline-color: var(--on-primary); }
+  p { margin-block: 12px; }
+  select { min-height: 44px; font: inherit; padding: 4px 8px; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; max-width: 100%; }
+  .jump button { color: var(--primary); font-weight: 700; padding-inline: 6px; border-radius: 8px; }
+  @media(max-width: 420px) { section { padding: 10px; } select { width: 100%; } }
+  @media(forced-colors: active) { tbody :global([aria-pressed="true"]) { border: 3px solid Highlight; } }
+</style>
