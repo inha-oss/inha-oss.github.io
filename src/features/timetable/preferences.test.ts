@@ -48,7 +48,7 @@ describe('내 과목 파일',()=>{
     first.code = 'LAB'; first.term = '2025학년도 여름학기';
     first.sections[0].enabled = false;
     first.sections[1].creditUnits = 0;
-    first.sections[1].sessions.push({kind:'tbd',web:0});
+    first.sections[1].sessions.push({kind:'tbd',web:0},{kind:'tbd',zeroDay:6});
     original.blocks.push({kind:'fixed',day:6,start:1,end:wholeDay});
     const text = await backup(original).text();
     expect(text).not.toMatch(/courseKey|sectionKey/);

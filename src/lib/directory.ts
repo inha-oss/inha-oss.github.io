@@ -12,7 +12,7 @@ import { plans } from './plans';
 // Only public destinations are indexed. Links lead to local context, not service or application URLs.
 export const directory = [
   ...projects.map(p => ({ group: '프로젝트', title: p.title, description: p.summary,
-    href: `/projects/${p.slug}/`, fields: [p.repository.split('/').at(-1)!, ...p.paragraphs, tasks[p.slug].text,
+    href: `/projects/${p.slug}/`, fields: [p.slug === 'timetable' ? 'inha-sugang-timetable-generator' : p.repository.split('/').at(-1)!, ...p.paragraphs, tasks[p.slug].text,
       ...pathways[p.slug].stack, pathways[p.slug].level, pathways[p.slug].field] })),
   ...projects.map(p => ({ group: '문서', title: `${p.title} 개발 환경`, description: development[p.slug].environment,
     href: `/projects/${p.slug}/#development`, fields: ['설치 검증', development[p.slug].commands] })),
@@ -32,8 +32,8 @@ export const directory = [
     href: '/changes/#transition', fields: projects.map(p => p.title) },
   { group: '도구', title: '시간표 조합기', description: '강의 파일 또는 직접 입력으로 분반을 비교하고 시간표를 저장하세요.',
     href: '/tools/timetable/', fields: ['캘린더 iCalendar ICS PNG JSON 학점 즐겨찾기 초성 이수 구분'] },
-  { group: '도구', title: '학생 도구', description: '기존 시간표 생성기와 학교 수강신청 사이트의 차이를 확인하세요.',
-    href: '/tools/', fields: ['자동 갱신 강의 목록'] },
+  { group: '도구', title: '학생 도구', description: '시간표 조합기 사용법과 학교 강의시간표 조회 경로를 확인하세요.',
+    href: '/tools/', fields: ['자동 갱신 종료 강의 목록'] },
   ...[...updates.news, ...updates.events].map(p => ({ group: p.kind === 'event' ? '행사' : '소식',
     title: p.title, description: p.summary, href: p.href, fields: [p.publisher, p.date.slice(0, 10), ...p.paragraphs] })),
   ...lessons.map(l => ({ group: '배움터', title: l.title, description: `${l.track} · ${l.duration} 실습`,

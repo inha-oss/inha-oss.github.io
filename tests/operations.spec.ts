@@ -47,10 +47,10 @@ test('배포 기록과 전환 유보 사유에서 원본별 검증 안내로 돌
 test('통합 검색에서 도구 버전과 멘토링 사례를 바로 찾는다', async ({page}) => {
   await page.goto('/search/');
   const input = page.getByRole('searchbox');
-  await input.fill('Node.js 24.15');
+  await input.fill('Node.js Web Worker');
   await page.locator('#results li:visible a').click();
   await expect(page).toHaveURL('/projects/timetable/#development');
-  await expect(page.locator('pre')).toContainText('npm run generate');
+  await expect(page.locator('pre')).toContainText('npx vitest run src/lib/timetable');
   await page.goto('/search/');
   await page.getByRole('searchbox').fill('멘토링 행사');
   await page.locator('#results li:visible a').click();

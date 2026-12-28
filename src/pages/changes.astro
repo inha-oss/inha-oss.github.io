@@ -5,7 +5,7 @@ import releases from '../content/releases.json';
 import { projects } from '../lib/projects';
 import { transitions } from '../lib/maintenance';
 const title = '홈페이지 변경 이력';
-const intro = '공개한 기능과 실제 배포 기록, 기존 서비스에서 계속 사용해야 할 기능을 확인하세요.';
+const intro = '공개한 기능과 실제 배포 기록, 이전한 도구의 사용법과 지원 종료 안내를 확인하세요.';
 const repo = 'https://github.com/inha-oss/inha-oss.github.io';
 const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', dateStyle:'long', timeStyle:'short', hour12:false});
 ---
@@ -43,15 +43,15 @@ const time = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', dateStyle:
           <a id="review-notifier" class="next" href="/projects/notifier/">확장 제거와 권한 정리</a>
           <a id="review-android" class="next" href="/projects/android/">시간표 일정 내보내기 안내</a>
         </div>
-        <p>시간표 생성기는 기존 경로를 유지합니다. 조직 안내와 이슈 양식은 .github에 남습니다.</p>
-        <p>보관 전에는 마지막 지원 버전, 열린 요청 처리, 예약 작업·저장 자료 정리, 사용자 안내와 독립적인 복구 검증이 필요합니다. 아래 날짜는 원고를 다시 볼 기한이지 서비스 종료일이 아닙니다.</p>
+        <p>수강 시간표 생성기는 <a href="/tools/timetable/">홈페이지 조합기</a>로 통합했습니다. 강의 목록 자동 갱신은 종료했습니다. 조직 안내와 이슈 양식은 .github에 남습니다.</p>
+        <p>아래 날짜는 원고를 다시 볼 기한이지 서비스 종료일이 아닙니다.</p>
         <a class="next" href="/docs/#plan-repository-transition">전환 계획안 읽기</a>
         <ul>
           {projects.map(p => {
             const review = transitions[p.slug];
             return <li id={`review-${p.slug}`} tabindex="-1">
               <small>{review.owner} · 검토 기한 <time datetime={p.reviewOn}>{p.reviewOn}</time></small>
-              <h3>{p.title}</h3><p>{review.retained}</p><p><strong>{p.slug === 'homepage' ? '배포 전 확인' : '보관 전 확인'}</strong> {review.gate}</p>
+              <h3>{p.title}</h3><p>{review.retained}</p><p><strong>배포 전 확인</strong> {review.gate}</p>
               <a class="next" href={`/projects/${p.slug}/`}>지원 범위와 원본 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </li>;
           })}

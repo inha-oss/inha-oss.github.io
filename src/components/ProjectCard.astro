@@ -27,7 +27,7 @@ const Title = detail || tool ? 'h2' : 'h3';
   <p class="stale" hidden={!state.expired}>검토 기한이 지났습니다. 최신 정보는 원본에서 확인하세요.</p>
   <small>확인 <time datetime={checkedOn}>{checkedOn}</time> · 검토 기한 <time datetime={reviewOn}>{reviewOn}</time></small>
   <div class="actions">
-    {state.service && <a class="next" data-service href={state.service}>시간표 만들기 <svg aria-hidden="true"><use href="#external"/></svg></a>}
+    {state.service && <a class="next" data-service href={new URL(state.service).pathname}>시간표 조합기 열기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>}
     {!detail && <a class="next" href={path}>자세히 보기 <svg aria-hidden="true"><use href="#arrow"/></svg></a>}
     {(detail || tool) && <a class="next" href={repository}>코드 저장소 <svg aria-hidden="true"><use href="#external"/></svg></a>}
     {project.status === 'live' && <a class="next" data-help hidden={!!state.service} href={support ?? '/support/'}>이용 도움말</a>}

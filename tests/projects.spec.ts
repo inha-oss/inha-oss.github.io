@@ -45,7 +45,8 @@ test('목록에서 상세로 이동하고 새로고침해도 원본과 지원 �
   await page.getByRole('link', {name:'수강 시간표 생성기'}).click();
   await page.reload();
   await expect(page.getByRole('heading', {name:'수강 시간표 생성기'})).toBeVisible();
-  await expect(page.getByRole('link', {name:'코드 저장소'})).toHaveAttribute('href', 'https://github.com/inha-oss/inha-sugang-timetable-generator');
+  await expect(page.getByRole('link', {name:'코드 저장소'})).toHaveAttribute('href', 'https://github.com/inha-oss/inha-oss.github.io');
+  await expect(page.getByRole('link', {name:'시간표 조합기 열기'})).toHaveAttribute('href','/tools/timetable/');
   const help = page.getByRole('main').getByRole('link', { name: '도움받기', exact: true });
   await expect(help).toBeVisible();
   await expect(help).toHaveAttribute('href', '/support/');
@@ -57,7 +58,7 @@ test('기한이 지난 탭은 모든 화면에서 실행 링크 대신 도움말
     await page.goto(path);
     const card = page.locator('article').filter({hasText: path.includes('/timetable/') ? '지원 범위' : '수강 시간표 생성기'});
     await expect(card).toContainText('재확인 필요');
-    await expect(card.locator('a[href*="github.io/inha-sugang"]')).toHaveCount(0);
+    await expect(card.locator('a[href="/tools/timetable/"]')).toHaveCount(0);
     await expect(card.getByRole('link', { name: '이용 도움말' })).toBeVisible();
   }
 });

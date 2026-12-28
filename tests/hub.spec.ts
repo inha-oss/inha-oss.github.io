@@ -13,7 +13,7 @@ test('홈의 행사 상태는 시작과 종료에 갱신되고 도구와 소식�
   await page.getByRole('link', { name: /미래융합대학 카페 소식 확인하기/ }).click();
   await expect(page).toHaveURL('/news/fcc-cafe/');
   await page.goto('/');
-  await page.getByRole('link', { name: '시간표 조합기 열기' }).click();
+  await page.locator('.hub').getByRole('link', { name: '시간표 조합기 열기' }).click();
   await expect(page.locator('#examples')).toBeVisible();
 });
 
@@ -27,6 +27,7 @@ test('통합 검색은 공백·정규화·분류를 결합하고 입력을 전�
   const visible = page.locator('#results li:visible a');
   for (const [group, query, path] of [
     ['프로젝트', 'ＩＮＨＡ-oss.github.io', '/projects/homepage/'],
+    ['프로젝트', 'inha-sugang-timetable-generator', '/projects/timetable/'],
     ['문서', 'ＩＮＨＡ-login-fetcher', '/projects/login/'],
     ['문서', 'inha_cloud 제거', '/projects/login/'],
     ['도구', '시간표  ics', '/tools/timetable/'],

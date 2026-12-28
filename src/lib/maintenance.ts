@@ -2,9 +2,9 @@ import type { Slug } from './catalog';
 
 export const development = {
   timetable: {
-    environment: 'Node.js 24.15 이상 24.x · npm · Nuxt 4',
-    commands: 'npm ci\nnpm test\nnpm run generate',
-    result: '저장소에 포함된 자료로 조합 검사를 통과하고 .output/public에 정적 사이트가 생기는지 보세요. 학교에 접속하는 강의 수집 명령은 필요 없습니다.',
+    environment: 'Node.js 24.24.0 · npm · TypeScript · Web Worker',
+    commands: 'npm ci\nnpx vitest run src/lib/timetable src/features/timetable\nnpm run build',
+    result: '가상 자료로 검색과 분반 충돌을 검사합니다. npm run preview로 /tools/timetable/을 열어 예시 과목으로 계산과 저장을 확인하세요. 학교 서버에 접속할 필요가 없습니다.',
   },
   homepage: {
     environment: 'Node.js 24.24.0 · npm · Astro 7 · TypeScript',
@@ -19,7 +19,7 @@ export const transitions = {
     gate: '프로젝트 목록과 통합 검색에서 종료 안내를 찾을 수 있는지, 원본 설치 링크가 남아 있지 않은지 확인합니다.',
   },
   timetable: {
-    owner: '독립 검토자', retained: '자동 갱신 강의 목록은 기존 서비스에만 있습니다. 기존 즐겨찾기를 유지하세요.',
-    gate: '학기 자료 이용 허락과 갱신 절차를 확인하고 검색·조합·취소·내보내기, 공유 주소 재접속과 장애 시 복구를 검증해야 합니다.',
+    owner: '시간표 담당자', retained: '기존 주소는 홈페이지 조합기로 연결됩니다. 자동 갱신은 종료했으며 강의 목록은 직접 입력하거나 이용이 허용된 파일에서 엽니다.',
+    gate: '기존 즐겨찾기와 새 주소에서 검색·조합·취소·내보내기를 확인합니다. 수강신청 전 최신 개설 정보는 학교에서 확인하세요.',
   },
 } satisfies Record<Slug, { owner: string; retained: string; gate: string }>;

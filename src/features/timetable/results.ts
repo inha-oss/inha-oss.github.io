@@ -1,5 +1,5 @@
 import type { Result, Combination } from '../../lib/timetable/types';
-import { describe, warning, type Subject } from './model';
+import { days, describe, warning, type Subject } from './model';
 import { clearDay, sameEntry, setCurrent, showDay, showGrid, summary, type Selected, type Snapshot } from './views';
 import { button, get, node, select } from './dom';
 import { clearCalendar, openCalendar } from './calendar';
@@ -79,7 +79,8 @@ export function present(result: Result, subjects: Subject[]) {
     const note = get('#conflict');
     note.hidden = false;
     const { leftKey, rightKey } = conflict;
-    const overlap = 'web' in conflict ? `셀${conflict.web} 코드` : describe({ kind: 'fixed', ...conflict });
+    const overlap = 'web' in conflict ? `셀${conflict.web} 코드` :
+      'zeroDay' in conflict ? `${days[conflict.zeroDay - 1]}0 코드` : describe({ kind: 'fixed', ...conflict });
     note.textContent = `제외한 필수 분반 예시: ${index.get(leftKey)!.label} ↔ ${index.get(rightKey)!.label} · ${overlap} 겹침`;
   }
   if (!combinations.length) return;

@@ -47,8 +47,12 @@ function times(value: unknown): Session[] {
       if (!sessions.some(s => s.kind === 'tbd' && s.web === period)) sessions.push({kind:'tbd', web:period});
       continue;
     }
-    if (!period) throw new CatalogError('고정 교시는 1부터 시작합니다.');
     const day = weekdays.indexOf(match[1]) + 1;
+    // Legacy weekday zero is an opaque conflict code, not a clock time or a web course.
+    if (!period) {
+      if (!sessions.some(s => s.kind === 'tbd' && s.zeroDay === day)) sessions.push({kind:'tbd', zeroDay:day});
+      continue;
+    }
     if (sessions.some(s => s.kind === 'fixed' && s.day === day && s.start <= period && period <= s.end)) continue;
     const last = sessions.at(-1);
     if (last?.kind === 'fixed' && last.day === day && last.end + 1 === period) last.end = period;

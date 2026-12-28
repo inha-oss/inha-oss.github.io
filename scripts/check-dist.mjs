@@ -4,6 +4,8 @@ import { gzipSync } from 'node:zlib';
 
 const root = new URL('../dist/', import.meta.url);
 const files = new Set();
+const legacy = 'inha-sugang-timetable-generator';
+const bookmark = `${legacy}/index.html`;
 const reviews = JSON.parse(readFileSync(new URL('../src/content/publications.json', import.meta.url), 'utf8'));
 const sources = new Set(Object.values(reviews).filter(r => r.available && r.url).map(r => r.url));
 function collect(dir) {
@@ -12,7 +14,7 @@ function collect(dir) {
     const path = relative('dist', entry).replaceAll('\\', '/');
     const stat = lstatSync(entry);
     const first = decodeURIComponent(path).split(/[\\/]/)[0].toLowerCase();
-    if (first === 'inha-sugang-timetable-generator' || first.startsWith('.') || stat.isSymbolicLink()) {
+    if ((first === legacy && path !== legacy && path !== bookmark) || first.startsWith('.') || stat.isSymbolicLink()) {
       throw new Error(`예약 또는 비공개 경로: ${path}`);
     }
     if (stat.isDirectory()) collect(entry);
@@ -22,7 +24,7 @@ function collect(dir) {
 }
 collect('dist');
 const required = ['index.html', '404.html', ...['about', 'projects', 'tools', 'tools/timetable', 'join', 'education', 'docs', 'support'].map(p => `${p}/index.html`)];
-required.push('search/index.html', 'changes/index.html', 'favicon.ico', 'share.png', 'sitemap.xml', 'robots.txt');
+required.push(bookmark, 'search/index.html', 'changes/index.html', 'favicon.ico', 'share.png', 'sitemap.xml', 'robots.txt');
 for (const key of Object.keys(reviews)) required.push(`${key}/index.html`, `${key.split('/')[0]}/index.html`);
 for (const path of required) if (!files.has(path)) throw new Error(`필수 페이지 누락: ${path}`);
 const home = new Set(['index.html']);
@@ -35,7 +37,12 @@ const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
 const listed = new Set(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]));
 for (const [path, text] of html) {
   const base = new URL(path, 'https://inha-oss.github.io/');
-  if (path === '404.html') {
+  if (path === bookmark) {
+    if (!text.includes('content="noindex, follow"') || !text.includes('content="0;url=/tools/timetable/"') ||
+        !text.includes('rel="canonical" href="https://inha-oss.github.io/tools/timetable/"')) {
+      throw new Error('기존 시간표 주소의 이전 안내 오류');
+    }
+  } else if (path === '404.html') {
     if (!text.includes('content="noindex, follow"') || text.includes('rel="canonical"')) throw new Error('404 색인 설정 오류');
   } else {
     const url = new URL('./', base).href;
@@ -47,7 +54,7 @@ for (const [path, text] of html) {
   }
   for (const [, attr, value] of text.matchAll(/\s(href|src)="([^"]+)"/g)) {
     const url = new URL(value, base);
-    if (url.origin !== base.origin || /^\/inha-sugang-timetable-generator\//.test(url.pathname)) {
+    if (url.origin !== base.origin) {
       if (attr !== 'href' || url.protocol !== 'https:' || url.username || url.password ||
           (!['github.com', 'inha-oss.github.io', 'sugang.inha.ac.kr'].includes(url.host) && !sources.has(url.href))) {
         throw new Error(`외부 자산 또는 미허용 주소: ${path}`);

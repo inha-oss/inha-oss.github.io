@@ -39,6 +39,19 @@ describe('학기별 목록', () => {
     expect(parseCatalog([tsv],meta,meta.date).courses[0]).toMatchObject({creditUnits:3,sections:[{listings:[{departments:[],categories:[]}],sessions:[{kind:'async'},{kind:'tbd'}]}]});
     expect(()=>parseCatalog([{...tsv,text:tsv.text+'한 열'}],meta,meta.date)).toThrow(/열 수/);
   });
+  it('0교시는 같은 요일의 0교시만 차단하며 웹 코드나 확인된 시간으로 바꾸지 않는다',()=>{
+    const list = parse({...row,time:'월0,월0,월1'}, {...row,sno:'X-01',time:'월0'}, {...row,sno:'X-02',time:'토0,셀0'});
+    const courses = list.courses.map(c=>({courseKey:c.code,required:true,creditUnits:c.creditUnits,
+      sections:c.sections.map(s=>({sectionKey:c.code+s.name,sessions:s.sessions}))}));
+    const job = {type:'solve' as const,jobId:1,courses,minUnits:0,maxUnits:12};
+    expect(courses[0].sections[0].sessions).toEqual([{kind:'tbd',zeroDay:1},{kind:'fixed',day:1,start:1,end:1}]);
+    expect(invalidField(job)).toBeUndefined();
+    expect(solve(job)).toMatchObject({conflict:{zeroDay:1},combinations:[{sectionKeys:['LAB10101','X02'],unverifiedKeys:['LAB10101','X02']}]});
+    for (const invalid of [{zeroDay:7},{zeroDay:0},{zeroDay:1,web:0}]) {
+      courses[0].sections[0].sessions = [{kind:'tbd', ...invalid}];
+      expect(invalidField(job)).toMatch(/\.zeroDay$/);
+    }
+  });
   it('같은 웹 코드는 충돌하고 다른 코드의 미정 경고는 유지한다',()=>{
     const list=parse({...row,time:'셀0'}, {...row,sno:'X-01',time:'셀0'}, {...row,sno:'X-02',time:'셀13'});
     const courses = list.courses.map(c=>({courseKey:c.code,required:true,creditUnits:c.creditUnits,

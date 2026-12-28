@@ -19,9 +19,21 @@ export const days = '월화수목금토';
 export const warning = '시간 미정 · 검증 미완료';
 export function describe(slot: Slot) {
   if (slot.kind === 'async') return '비동기';
-  if (slot.kind === 'tbd') return slot.web === undefined ? warning : `셀${slot.web} · ${warning}`;
+  if (slot.kind === 'tbd') {
+    if (slot.zeroDay !== undefined) return `${days[slot.zeroDay - 1]}0 · ${warning}`;
+    return slot.web === undefined ? warning : `셀${slot.web} · ${warning}`;
+  }
   const range = slot.start === slot.end ? slot.start : `${slot.start}–${slot.end}`;
   return `${days[slot.day - 1]} ${range}교시${slot.online ? ' (온라인)' : ''}`;
+}
+export function gridPeriods(items: { section: Choice }[]) {
+  let last = 10;
+  for (const {section} of items) {
+    for (const slot of section.sessions) {
+      if (slot.kind === 'fixed' && slot.start <= 30) last = Math.max(last, Math.min(slot.end, 30));
+    }
+  }
+  return last;
 }
 export function forWorker(subject: Subject): Course {
   const { courseKey, creditUnits, required, sections } = subject;

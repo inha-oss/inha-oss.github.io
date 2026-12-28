@@ -29,7 +29,7 @@ const issues = 'https://github.com/inha-oss/.github/issues';
       <h2>이용 방법과 유의사항</h2>
       {project.paragraphs.map(text => <p>{text}</p>)}
       {project.slug === 'homepage' && <a class="next" href="/changes/#releases">홈페이지 배포 기록 읽기</a>}
-      {project.slug === 'timetable' && <a class="next" href="/tools/timetable/">직접 입력하는 시간표 조합기 열기</a>}
+      {project.slug === 'timetable' && <a class="next" href="/tools/">학교 강의 정보 확인 방법</a>}
       <h2 id="contribute" tabindex="-1">첫 기여 제안</h2>
       <p>{task.text}</p>
       <a class="next" href={`/education/#${task.path}`}>관련 실습부터 해 보기</a>
@@ -50,7 +50,8 @@ const issues = 'https://github.com/inha-oss/.github/issues';
         <a class="next" href="/join/#collaboration">함께할 사람 찾기</a>
       </div>
       <h2>사용 조건</h2>
-      <p>{project.license ? `저장소 표시 라이선스: ${project.license}. 파일별 권리와 출처도 확인하세요.` : '일괄 적용할 라이선스가 확인되지 않았습니다. 재사용 전에 원 저작자의 허락과 파일별 조건을 확인하세요.'}</p>
+      <p>홈페이지 전체에 적용되는 라이선스는 없습니다. 재사용 전에 원 저작자의 허락과 파일별 조건을 확인하세요.</p>
+      {project.slug === 'timetable' && <p><a href="/timetable-isc.txt">이전 시간표 생성기의 ISC 고지</a>는 해당 소프트웨어에만 적용됩니다. 강의 자료의 재배포 허가가 아닙니다.</p>}
       <p>담당: 프로젝트 유지관리자. 코드 변경은 저장소의 실행 안내와 진행 중인 Pull Request를 먼저 확인해 주세요.</p>
       <div class="actions"><a class="next" href="/join/">기여 가이드</a><a class="next" href="/support/">도움받기</a><a class="next" href="/projects/">전체 프로젝트</a></div>
     </div>
