@@ -1,4 +1,4 @@
-import { days, describe, type Choice } from './model';
+import { days, describe, gridPeriods, type Choice } from './model';
 import { node } from './dom';
 
 interface Entry { label: string; section: Choice; ordinal: number; credits: number }
@@ -31,7 +31,9 @@ export function renderImage(summary: string, entries: Entry[]) {
     }
   }
   canvas.width = width;
-  canvas.height = top + 11*step + 90 + lines.length*38;
+  const last = gridPeriods(entries);
+  const bottom = top + (last + 1) * step;
+  canvas.height = bottom + 90 + lines.length*38;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0,0,width,canvas.height);
   ctx.fillStyle = '#11223f';
@@ -45,7 +47,7 @@ export function renderImage(summary: string, entries: Entry[]) {
   const column = (width-2*margin)/7;
   ctx.textAlign = 'center';
   ctx.strokeStyle = '#ccd6e9';
-  for (let row=0; row<=10; row++) {
+  for (let row=0; row<=last; row++) {
     for (let col=0; col<=6; col++) {
       const x = margin + col*column, y = top + row*step;
       if (!row || !col) {
@@ -60,7 +62,7 @@ export function renderImage(summary: string, entries: Entry[]) {
   for (const {ordinal,section} of entries) {
     for (const slot of section.sessions) {
       if (slot.kind !== 'fixed') continue;
-      for (let row=slot.start; row<=Math.min(slot.end,10); row++) {
+      for (let row=slot.start; row<=Math.min(slot.end,last); row++) {
         const x = margin + slot.day*column, y = top + row*step;
         ctx.fillStyle = colors[ordinal%colors.length];
         ctx.fillRect(x+1,y+1,column-2,step-2);
@@ -70,7 +72,7 @@ export function renderImage(summary: string, entries: Entry[]) {
     }
   }
   ctx.textAlign = 'left';
-  let y = top + 11*step + 54;
+  let y = bottom + 54;
   for (const {label,text,strong,color} of lines) {
     ctx.font = `${strong ? 700 : 400} 24px ${font}`;
     ctx.fillStyle = strong ? color : '#415270';

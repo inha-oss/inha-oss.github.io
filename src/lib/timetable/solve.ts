@@ -4,7 +4,9 @@ const MAX_ATTEMPTS = 1_000_000;
 const MAX_RESULTS = 5000;
 
 export function overlaps(a: Session, b: Session): boolean {
-  if (a.kind === 'tbd' && b.kind === 'tbd') return a.web !== undefined && a.web === b.web;
+  if (a.kind === 'tbd' && b.kind === 'tbd') {
+    return (a.web !== undefined && a.web === b.web) || (a.zeroDay !== undefined && a.zeroDay === b.zeroDay);
+  }
   if (a.kind !== 'fixed' || b.kind !== 'fixed') return false;
   // 같은 요일에서 양 끝을 포함하는 구간으로 판정
   return a.day === b.day && a.start <= b.end && b.start <= a.end;
@@ -50,6 +52,8 @@ export function solve(job: Job): Result {
               conflict = { ...keys, day: a.day, start: Math.max(a.start, b.start), end: Math.min(a.end, b.end) };
             } else if (a.kind === 'tbd' && a.web !== undefined) {
               conflict = { ...keys, web: a.web };
+            } else if (a.kind === 'tbd' && a.zeroDay !== undefined) {
+              conflict = { ...keys, zeroDay: a.zeroDay };
             }
             return false;
           }

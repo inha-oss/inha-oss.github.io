@@ -43,6 +43,11 @@ function session(value: unknown): Slot {
     check(typeof value.online === 'boolean');
     return {...slot,online:value.online};
   }
+  if ('zeroDay' in value) {
+    record(value, ['kind','zeroDay']);
+    check(value.kind === 'tbd');
+    return {kind:'tbd',zeroDay:int(value.zeroDay)};
+  }
   record(value, ['kind','web']);
   if (value.kind === 'tbd') return 'web' in value ? {kind:'tbd',web:int(value.web)} : {kind:'tbd'};
   check(value.kind === 'async' && !('web' in value));

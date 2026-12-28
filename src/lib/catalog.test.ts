@@ -4,8 +4,8 @@ import { koreanDate, projectState } from './status';
 
 const fixture = {
   kind: 'project', slug: 'timetable', title: '시간표', summary: '조합 비교',
-  repository: 'https://github.com/inha-oss/inha-sugang-timetable-generator',
-  service: 'https://inha-oss.github.io/inha-sugang-timetable-generator/',
+  repository: 'https://github.com/inha-oss/inha-oss.github.io',
+  service: 'https://inha-oss.github.io/tools/timetable/',
   status: 'live', checkedOn: '2026-03-01', reviewOn: '2026-03-07',
 } as const;
 const today = '2026-03-07';

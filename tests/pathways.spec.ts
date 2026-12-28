@@ -9,7 +9,7 @@ test('이용 상태와 기술·과제·검색 조건의 교집합을 찾고 키�
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByLabel('첫 기여 난이도').selectOption('기초');
   await expect(results).toContainText('홈페이지 개발');
-  await page.getByLabel('기술 스택').selectOption('Vue');
+  await page.getByLabel('기술 스택').selectOption('Web Worker');
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByLabel('기술 스택').selectOption('Astro');
   await expect(results).toContainText('홈페이지 개발');
@@ -17,7 +17,7 @@ test('이용 상태와 기술·과제·검색 조건의 교집합을 찾고 키�
   await expect(page.getByRole('status')).toContainText('0개');
   await page.getByRole('button', {name:'조건 초기화'}).press('Enter');
   await expect(page.getByRole('searchbox')).toBeFocused();
-  await page.getByRole('searchbox').fill('nuxt');
+  await page.getByRole('searchbox').fill('worker');
   await results.getByRole('link', {name:/첫 기여/}).click();
   await expect(page).toHaveURL('/projects/timetable/#contribute');
   await expect(page.locator('#contribute')).toBeInViewport();
@@ -88,6 +88,42 @@ test('학점 범위는 동의한 뒤에만 유효한 값으로 저장하며 해�
   await page.reload();
   await expect(remember).not.toBeChecked();
   await expect(min).toHaveValue('0');
+});
+
+test('이전 학점은 직접 불러와야 반영되고 두 저장값은 별도로 지운다', async ({page}) => {
+  await page.goto('/tools/timetable/');
+  await page.evaluate(() => localStorage.setItem('inha-sugang:credits', '{"min":7,"max":19}'));
+  await page.reload();
+  await expect(page.locator('#min')).toHaveValue('0');
+  await page.locator('#examples').click();
+  await page.locator('#generate').click();
+  await expect(page.locator('#results')).toBeVisible();
+  await page.locator('#use-previous').click();
+  await expect(page.locator('#results')).toBeHidden();
+  await expect(page.locator('#min')).toHaveValue('7');
+  await expect(page.locator('#max')).toHaveValue('19');
+  expect(await page.evaluate(() => localStorage.length)).toBe(1);
+  await page.locator('#min').fill('6.5');
+  await page.locator('#remember-range').check();
+  await page.reload();
+  await expect(page.locator('#use-previous')).toBeHidden();
+  await expect(page.locator('#min')).toHaveValue('6.5');
+  await page.locator('#clear-previous').click();
+  await page.reload();
+  await expect(page.locator('#previous-range')).toBeHidden();
+  await expect(page.locator('#min')).toHaveValue('6.5');
+  expect(await page.evaluate(() => localStorage.getItem('inha-sugang:credits'))).toBeNull();
+});
+
+test('깨진 이전 범위와 잘못된 학점으로 새 입력을 바꾸지 않는다', async ({page}) => {
+  await page.goto('/tools/timetable/');
+  for (const old of ['bad','null','{"min":20,"max":19}','{"min":1,"max":"19"}']) {
+    await page.evaluate(value => localStorage.setItem('inha-sugang:credits', value), old);
+    await page.reload();
+    await expect(page.locator('#previous-range')).toBeHidden();
+    await expect(page.locator('#min')).toHaveValue('0');
+    await expect(page.locator('#max')).toHaveValue('21');
+  }
 });
 
 test('저장소 차단 시에도 계산·기존 기준 정렬을 사용한다', async ({page}) => {

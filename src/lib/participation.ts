@@ -7,6 +7,6 @@ export const tasks = {
 
 // Difficulty describes the suggested first task, not eligibility or the whole repository.
 export const pathways = {
-  timetable: { stack: ['Vue', 'Nuxt', 'JavaScript'], level: '입문', field: '화면 점검' },
+  timetable: { stack: ['TypeScript', 'Web Worker'], level: '입문', field: '화면 점검' },
   homepage: { stack: ['Astro', 'TypeScript'], level: '기초', field: '테스트' },
 } satisfies Record<Slug, { stack: string[]; level: string; field: string }>;

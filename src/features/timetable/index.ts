@@ -179,12 +179,12 @@ generate.onclick = () => {
   runner.start({ courses: available, minUnits, maxUnits }, reply => {
     busy(false);
     if (reply.type === 'error') {
-      clearResults(reply.code === 'invalid' ? '입력한 분반과 학점을 확인해 주세요.' : '계산을 시작할 수 없습니다. 브라우저 설정을 확인하거나 기존 시간표 서비스를 이용하세요.');
+      clearResults(reply.code === 'invalid' ? '입력한 분반과 학점을 확인해 주세요.' : '계산을 시작할 수 없습니다. Web Worker를 허용하는 브라우저에서 다시 시도하세요.');
     } else present(reply, subjects);
     get('#result-heading').focus();
   });
 };
 reset();
-const forgetRange = setupRange(min, max, input('#remember-range'), get('#range-status'));
+const forgetRange = setupRange(min, max, input('#remember-range'), get('#range-status'), discard);
 get('#desk').hidden = false;
 get('#unavailable').hidden = true;

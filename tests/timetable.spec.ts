@@ -9,6 +9,17 @@ async function add(page: Page, name: string) {
 }
 const save = (page: Page) => page.getByRole('button',{name:'과목 저장'}).click();
 
+test('기존 즐겨찾기는 검색어나 해시를 옮기지 않고 조합기로 연결한다', async ({page}) => {
+  const old = '/inha-sugang-timetable-generator/';
+  for (const suffix of ['', 'index.html', '?search=sample#selection']) {
+    await page.goto(old + suffix);
+    await expect(page).toHaveURL(path);
+    await expect(page.locator('#examples')).toBeVisible();
+    expect(await page.evaluate(() => document.referrer)).toBe('');
+  }
+  expect((await page.request.get(old+'data/metadata.json')).status()).toBe(404);
+});
+
 test('기본 학점과 0학점 분반을 구분하고 일정이 없으면 다운로드를 막는다', async ({page}) => {
   await page.goto(path);
   await add(page,'실습');
@@ -183,8 +194,9 @@ test('Worker를 막은 환경에서는 입력을 보존하고 계산 실패로 �
 
 test.describe('스크립트 차단',()=>{
   test.use({javaScriptEnabled:false});
-  test('기존 도구 경로만 안내한다',async ({page})=>{
-    await page.goto(path);
+  test('이전 주소에서도 JavaScript 없이 사용 안내를 찾는다',async ({page})=>{
+    await page.goto('/inha-sugang-timetable-generator/');
+    await expect(page).toHaveURL(path);
     await expect(page.locator('#unavailable a')).toHaveAttribute('href','/projects/timetable/');
     await expect(page.locator('#generate')).toBeHidden();
   });

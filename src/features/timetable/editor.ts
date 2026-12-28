@@ -1,6 +1,6 @@
 import { creditUnits } from '../../lib/timetable/validate';
 import { overlaps } from '../../lib/timetable/solve';
-import { creditRange, normalize, type Choice, type Slot, type Subject } from './model';
+import { creditRange, days, normalize, type Choice, type Slot, type Subject } from './model';
 import { button, clone, get, input, select } from './dom';
 
 const editor = get<HTMLDialogElement>('#editor');
@@ -13,7 +13,9 @@ const error = get('#edit-error');
 function addTime(container: HTMLElement, slot?: Slot) {
   const row = clone('#session-template');
   const kind = select('.kind', row);
-  if (slot?.kind === 'tbd' && slot.web !== undefined) {
+  if (slot?.kind === 'tbd' && slot.zeroDay !== undefined) {
+    kind.add(new Option(`${days[slot.zeroDay - 1]}0 · 미정`, `zero:${slot.zeroDay}`, false, true));
+  } else if (slot?.kind === 'tbd' && slot.web !== undefined) {
     kind.add(new Option(`셀${slot.web} · 미정`, `셀${slot.web}`, false, true));
   } else if (slot) kind.value = slot.online ? 'online' : slot.kind;
   if (slot?.kind === 'fixed') {
@@ -102,6 +104,10 @@ export function edit(all: Subject[], courseKey: string, save: (subject: Subject)
       const sessions: Slot[] = [];
       for (const time of row.querySelectorAll('.slot')) {
         const kind = select('.kind', time).value;
+        if (kind.startsWith('zero:')) {
+          sessions.push({kind:'tbd', zeroDay:Number(kind.slice(5))});
+          continue;
+        }
         if (kind.startsWith('셀')) {
           sessions.push({kind:'tbd', web:Number(kind.slice(1))});
           continue;

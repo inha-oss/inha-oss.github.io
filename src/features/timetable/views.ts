@@ -1,4 +1,4 @@
-import { days, describe, warning, type Choice } from './model';
+import { days, describe, gridPeriods, warning, type Choice } from './model';
 import { button, get, node, select } from './dom';
 
 export interface Selected {label:string; section:Choice; ordinal:number; credits:number; term?:string}
@@ -19,7 +19,8 @@ export function showGrid(items: Selected[], target: 'current'|'baseline'|'saved'
   const section = get('#'+target);
   const table = node('table');
   const title = {current:'현재',baseline:'기준',saved:'즐겨찾기'}[target];
-  table.setAttribute('aria-label', `${title} 시간표 1~10교시`);
+  const last = gridPeriods(items);
+  table.setAttribute('aria-label', `${title} 시간표 1~${last}교시`);
   const head = table.createTHead().insertRow();
   for (const day of ['교시', ...days]) {
     const header = node('th', day);
@@ -27,7 +28,7 @@ export function showGrid(items: Selected[], target: 'current'|'baseline'|'saved'
     head.append(header);
   }
   const body = table.createTBody();
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= last; i++) {
     const row = body.insertRow();
     const period = node('th', String(i));
     period.scope = 'row';
@@ -47,7 +48,7 @@ export function showGrid(items: Selected[], target: 'current'|'baseline'|'saved'
     details.append(line);
     for (const slot of section.sessions) {
       if (slot.kind !== 'fixed') continue;
-      for (let p = slot.start; p <= Math.min(slot.end, 10); p++) {
+      for (let p = slot.start; p <= Math.min(slot.end, last); p++) {
         const cell = body.rows[p - 1].cells[slot.day];
         cell.className = `tone-${color}`;
         cell.setAttribute('aria-label', `${label} · ${describe(slot)}`);
@@ -118,7 +119,7 @@ export function sameEntry(a: Selected, b: Selected) {
     if (slot.kind === 'fixed' && next.kind === 'fixed') {
       return slot.day === next.day && slot.start === next.start && slot.end === next.end && !!slot.online === !!next.online;
     }
-    if (slot.kind === 'tbd' && next.kind === 'tbd') return slot.web === next.web;
+    if (slot.kind === 'tbd' && next.kind === 'tbd') return slot.web === next.web && slot.zeroDay === next.zeroDay;
     return slot.kind === next.kind;
   });
 }

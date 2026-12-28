@@ -19,6 +19,21 @@ test.beforeEach(async ({page})=>{
   await page.locator('#catalog summary').click();
 });
 
+test('기존 강의의 0교시를 보존하고 30교시까지 표와 이미지에 넣는다',async ({page})=>{
+  await load(page,[{...course,time:'월0,토29,토30,토31'}]);
+  await page.locator('#offerings button').click();
+  await page.locator('#courses').getByRole('button',{name:'수정'}).click();
+  await page.locator('#edit button[type=submit]').click();
+  await page.locator('#generate').click();
+  await expect(page.locator('#details')).toContainText('월0 · 시간 미정');
+  await expect(page.locator('#details')).toContainText('토 29–31교시');
+  await expect(page.locator('#grid tbody tr')).toHaveCount(30);
+  await expect(page.locator('#grid tbody tr:last-child td:last-child')).toHaveAttribute('aria-label',/LAB101/);
+  const [image] = await Promise.all([page.waitForEvent('download'),page.locator('#save-image').click()]);
+  expect((await readFile(await image.path())).readUInt32BE(20)).toBeGreaterThan(1600);
+  await page.locator('#calendar').click();
+  await expect(page.locator('#cal-skipped')).toContainText('월0');
+});
 test('이수 구분과 학과가 일치하는 분반만 기본 선택하고 백업에서 학과·이수 정보는 뺀다',async ({page})=>{
   await load(page,[{...course,category:'전공필수'}, {...course,deptName:'미술학과',category:'교양선택'},
     {...data[1],category:'전공선택'}, {...course,sno:'LAB101-003',category:'전공선택',time:'수3'}]);
